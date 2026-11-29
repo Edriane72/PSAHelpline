@@ -1,17 +1,513 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  FileCheck2,
+  Info,
+} from 'lucide-react';
+import Stepper from '../components/Stepper';
+import { useOrder } from '../context/OrderContext';
+import {
+  CERTIFICATE_OPTIONS,
+  RECEIVING_OPTIONS,
+  RELATIONSHIP_OPTIONS,
+  getUnitPrice,
+} from '../mockData';
+import type { CertificateType } from '../types';
+
+const VALID_DOC_TYPES = new Set<string>(['birth', 'marriage', 'death', 'cenomar', 'cenodeath']);
+
+function isCertificateType(value: string | null): value is CertificateType {
+  return value !== null && VALID_DOC_TYPES.has(value);
+}
 
 export default function OrderFlowPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { draft, updateOrder, resetOrder } = useOrder();
+
+  const [step, setStep] = useState<number>(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const prevStepRef = useRef<number>(0);
+
+  useEffect(() => {
+    const docParam = searchParams.get('doc');
+    resetOrder();
+    if (isCertificateType(docParam)) {
+      updateOrder({ certificateType: docParam });
+    }
+    setStep(0);
+    setErrors({});
+  }, [resetOrder, searchParams, updateOrder]);
+
+  useEffect(() => {
+    if (prevStepRef.current !== step) {
+      stepHeadingRef.current?.focus();
+      prevStepRef.current = step;
+    }
+  }, [step]);
+
+  const selectedCertificate = CERTIFICATE_OPTIONS.find((c) => c.id === draft.certificateType) ?? null;
+  const isInvalidDeathSelf = draft.certificateType === 'death' && draft.relationship === 'self';
+
+  const handleSaveAndExit = () => {
+    const confirmed = window.confirm(
+      'Exit this certificate request? Your current form entries will be cleared.',
+    );
+    if (confirmed) {
+      resetOrder();
+      navigate('/');
+    }
+  };
+
+  const validateCurrentStep = (): Record<string, string> => {
+    const nextErrors: Record<string, string> = {};
+
+    if (step === 0 && !draft.certificateType) {
+      nextErrors.certificateType = 'Please select the PSA certificate you need.';
+    }
+
+    if (step === 1) {
+      if (!draft.relationship) {
+        nextErrors.relationship = 'Please select who this certificate is for.';
+      } else if (draft.certificateType === 'death' && draft.relationship === 'self') {
+        nextErrors.relationship =
+          'A Death Certificate cannot be requested for "Myself". Please choose an eligible family member or authorized representative.';
+      }
+    }
+
+    if (step === 2 && !draft.receivingMethod) {
+      nextErrors.receivingMethod = 'Please choose how you would like to receive your certificate.';
+    }
+
+    return nextErrors;
+  };
+
+  const handleContinue = () => {
+    const stepErrors = validateCurrentStep();
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      return;
+    }
+
+    setErrors({});
+    setStep((prev) => Math.min(prev + 1, 3));
+  };
+
+  const handleBack = () => {
+    setErrors({});
+    setStep((prev) => Math.max(prev - 1, 0));
+  };
+
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Certificate Request Wizard (/order)</h1>
-        <p className="mt-2 text-slate-600">
-          Placeholder route. Multi-step wizard (steps 0–9) will be implemented in Phase 2.
-        </p>
-        <Link to="/" className="mt-6 inline-block text-sm font-semibold text-blue-700 hover:underline">
-          ← Back to Home
-        </Link>
-      </div>
-    </main>
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      {/* Focused Wizard Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-4">
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 hover:text-blue-700"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700 text-white">
+              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span>
+              PSAHelpline<span className="text-blue-700">.ph</span>
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleSaveAndExit}
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+          >
+            Save and Exit
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-8">
+        <Stepper currentStep={step} />
+
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          {step < 3 && (
+            <p className="mb-4 text-xs text-slate-500">
+              <span className="font-semibold text-red-600" aria-hidden="true">
+                *
+              </span>{' '}
+              Required field
+            </p>
+          )}
+
+          {/* Step 0: Document Selection */}
+          {step === 0 && (
+            <div>
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+              >
+                What document do you need?
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600">
+                You can request one certificate type at a time. Select an option below to see
+                upfront unit pricing.
+              </p>
+
+              <fieldset className="mt-6">
+                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                  Select a PSA certificate
+                  <span className="ml-1 text-red-600" aria-hidden="true">
+                    *
+                  </span>
+                  <span className="sr-only"> (required)</span>
+                </legend>
+                <div className="space-y-3">
+                  {CERTIFICATE_OPTIONS.map((cert) => {
+                    const isSelected = draft.certificateType === cert.id;
+                    return (
+                      <label
+                        key={cert.id}
+                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                          isSelected
+                            ? 'border-blue-700 bg-blue-50/60 ring-1 ring-blue-700'
+                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="certificateType"
+                          value={cert.id}
+                          checked={isSelected}
+                          aria-required="true"
+                          onChange={() => {
+                            updateOrder({ certificateType: cert.id });
+                            setErrors({});
+                          }}
+                          className="mt-1 h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
+                        />
+                        <div className="flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-bold text-slate-900">{cert.name}</span>
+                            <span className="text-xs font-semibold text-blue-800">
+                              From ₱{cert.pickupFee}.00 · Delivery ₱{cert.deliveryFee}.00
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                            {cert.description}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {errors.certificateType && (
+                <p
+                  role="alert"
+                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-red-600"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errors.certificateType}</span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Step 1: Requester & Eligibility */}
+          {step === 1 && (
+            <div>
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+              >
+                Who is this {selectedCertificate?.name ?? 'PSA certificate'} for?
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600">
+                Select your relationship to the certificate owner to confirm request eligibility.
+              </p>
+
+              <fieldset className="mt-6">
+                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                  Relationship to certificate owner
+                  <span className="ml-1 text-red-600" aria-hidden="true">
+                    *
+                  </span>
+                  <span className="sr-only"> (required)</span>
+                </legend>
+                <div className="space-y-3">
+                  {RELATIONSHIP_OPTIONS.map((option) => {
+                    const isSelected = draft.relationship === option.id;
+                    return (
+                      <label
+                        key={option.id}
+                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                          isSelected
+                            ? 'border-blue-700 bg-blue-50/60 ring-1 ring-blue-700'
+                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="relationship"
+                          value={option.id}
+                          checked={isSelected}
+                          aria-required="true"
+                          onChange={() => {
+                            updateOrder({ relationship: option.id });
+                            setErrors({});
+                          }}
+                          className="mt-1 h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
+                        />
+                        <div>
+                          <span className="block text-sm font-bold text-slate-900">
+                            {option.label}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-slate-600">
+                            {option.description}
+                          </span>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {/* Dynamic Eligibility Feedback Banner */}
+              {draft.relationship && (
+                <div className="mt-5">
+                  {isInvalidDeathSelf ? (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800"
+                    >
+                      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+                      <div>
+                        <p className="font-semibold">Not eligible for this selection</p>
+                        <p className="mt-0.5 text-xs leading-relaxed">
+                          A Death Certificate cannot be requested for &ldquo;Myself&rdquo;. Please
+                          select an immediate family member or &ldquo;Someone else&rdquo; as an
+                          authorized representative.
+                        </p>
+                      </div>
+                    </div>
+                  ) : draft.relationship === 'other' ? (
+                    <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                      <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
+                      <div>
+                        <p className="font-semibold">Authorized representative requirements</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-amber-800">
+                          You must be at least 18 years old, present one valid government-issued ID,
+                          and provide a signed authorization letter from the document owner upon
+                          release.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                      <CheckCircle2
+                        className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-semibold">You may request this document.</p>
+                        <p className="mt-0.5 text-xs text-emerald-800">
+                          Requesters must be at least 18 years old and present one valid
+                          government-issued ID.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {errors.relationship && !isInvalidDeathSelf && (
+                <p
+                  role="alert"
+                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-red-600"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errors.relationship}</span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Step 2: Receiving / Fulfillment Option */}
+          {step === 2 && (
+            <div>
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+              >
+                How would you like to receive it?
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600">
+                Compare total per-copy fees and timelines for your{' '}
+                <span className="font-semibold text-slate-800">
+                  {selectedCertificate?.name ?? 'PSA certificate'}
+                </span>
+                .
+              </p>
+
+              <fieldset className="mt-6">
+                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                  Receiving method
+                  <span className="ml-1 text-red-600" aria-hidden="true">
+                    *
+                  </span>
+                  <span className="sr-only"> (required)</span>
+                </legend>
+                <div className="space-y-3">
+                  {RECEIVING_OPTIONS.map((option) => {
+                    const isSelected = draft.receivingMethod === option.id;
+                    const unitFee = getUnitPrice(draft.certificateType ?? 'birth', option.id);
+                    const isInternational = option.id === 'international';
+
+                    return (
+                      <label
+                        key={option.id}
+                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                          isSelected
+                            ? 'border-blue-700 bg-blue-50/60 ring-1 ring-blue-700'
+                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="receivingMethod"
+                          value={option.id}
+                          checked={isSelected}
+                          aria-required="true"
+                          onChange={() => {
+                            updateOrder({ receivingMethod: option.id });
+                            setErrors({});
+                          }}
+                          className="mt-1 h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
+                        />
+                        <div className="flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-bold text-slate-900">{option.label}</span>
+                            <span className="text-sm font-bold text-blue-800">
+                              ₱{unitFee}.00 / copy
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-slate-600">
+                            {option.availability} · {option.typicalTime}
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                            {option.description}
+                          </p>
+
+                          {isInternational && (
+                            <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                              <AlertTriangle
+                                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                <strong>Important:</strong> International courier shipping is{' '}
+                                <strong>not included</strong>. You must book and pay for your own
+                                international courier separately.
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {errors.receivingMethod && (
+                <p
+                  role="alert"
+                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-red-600"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{errors.receivingMethod}</span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Temporary Step 3 Placeholder until Slice 2C */}
+          {step >= 3 && (
+            <div className="py-4">
+              <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                Slice 2B Complete
+              </span>
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="mt-3 text-2xl font-bold text-slate-900 focus:outline-none"
+              >
+                Certificate Details (Step 3)
+              </h1>
+              <p className="mt-2 text-sm text-slate-600">
+                Your selections from Steps 0–2 are preserved in memory. Steps 3–6 (Certificate
+                Details, Contact, Delivery, and Demo Identity Verification) will be implemented in
+                Slice 2C.
+              </p>
+              <dl className="mt-5 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs font-medium text-slate-500">Document</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
+                    {selectedCertificate?.name ?? '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-slate-500">Requester</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
+                    {RELATIONSHIP_OPTIONS.find((r) => r.id === draft.relationship)?.label ?? '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-slate-500">Receiving</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
+                    {RECEIVING_OPTIONS.find((r) => r.id === draft.receivingMethod)?.label ?? '—'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          )}
+
+          {/* Wizard Navigation Footer */}
+          <div className="mt-8 flex items-center justify-between gap-4 border-t border-slate-200 pt-6">
+            {step > 0 ? (
+              <button
+                type="button"
+                onClick={handleBack}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Back</span>
+              </button>
+            ) : (
+              <div />
+            )}
+
+            {step < 3 && (
+              <button
+                type="button"
+                onClick={handleContinue}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
+              >
+                <span>Continue</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
