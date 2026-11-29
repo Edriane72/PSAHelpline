@@ -8,84 +8,44 @@ interface DocumentModalProps {
   onClose: () => void;
 }
 
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 export default function DocumentModal({ certificate, onClose }: DocumentModalProps) {
-  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!certificate) return;
-
+    const dialog = dialogRef.current;
+    if (!certificate || !dialog) return;
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
 
-    const dialogEl = dialogRef.current;
-    if (dialogEl) {
-      const focusables = dialogEl.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-      (focusables[0] ?? dialogEl).focus();
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-        return;
-      }
-
-      if (event.key === 'Tab' && dialogRef.current) {
-        const focusables = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        );
-        if (focusables.length === 0) {
-          event.preventDefault();
-          return;
-        }
-
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const active = document.activeElement;
-
-        if (event.shiftKey) {
-          if (active === first || !dialogRef.current.contains(active)) {
-            event.preventDefault();
-            last.focus();
-          }
-        } else if (active === last || !dialogRef.current.contains(active)) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      previouslyFocused?.focus();
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus({ preventScroll: true });
     };
-  }, [certificate, onClose]);
+  }, [certificate]);
 
   if (!certificate) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      className="home-document-dialog"
       aria-labelledby="document-modal-title"
-      onClick={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-              PSA Civil Registry Document
-            </span>
-            <h2 id="document-modal-title" className="mt-2 text-2xl font-bold text-slate-900">
+            <h2 id="document-modal-title">
               {certificate.name}
             </h2>
             <p className="mt-1 text-sm text-slate-600">{certificate.description}</p>
@@ -94,7 +54,7 @@ export default function DocumentModal({ certificate, onClose }: DocumentModalPro
             type="button"
             onClick={onClose}
             aria-label="Close document details"
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="home-button home-dialog-icon"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -103,7 +63,7 @@ export default function DocumentModal({ certificate, onClose }: DocumentModalPro
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <CreditCard className="h-4 w-4 text-blue-700" aria-hidden="true" />
+              <CreditCard className="h-4 w-4 text-green-800" aria-hidden="true" />
               <span>Unit Fees</span>
             </div>
             <p className="mt-2 text-sm text-slate-800">
@@ -117,7 +77,7 @@ export default function DocumentModal({ certificate, onClose }: DocumentModalPro
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <Clock className="h-4 w-4 text-blue-700" aria-hidden="true" />
+              <Clock className="h-4 w-4 text-green-800" aria-hidden="true" />
               <span>Typical Processing</span>
             </div>
             <p className="mt-2 text-sm font-medium text-slate-800">{certificate.processingTime}</p>
@@ -130,7 +90,7 @@ export default function DocumentModal({ certificate, onClose }: DocumentModalPro
         <div className="mt-6 space-y-5">
           <div>
             <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <ShieldCheck className="h-4 w-4 text-blue-700" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-green-800" aria-hidden="true" />
               <span>Who May Request</span>
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
@@ -172,19 +132,19 @@ export default function DocumentModal({ certificate, onClose }: DocumentModalPro
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            className="home-button home-button-secondary"
           >
             Close
           </button>
           <Link
             to={`/order?doc=${certificate.id}`}
             onClick={onClose}
-            className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
+            className="home-button home-button-primary"
           >
             Request {certificate.name}
           </Link>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
