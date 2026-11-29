@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -32,6 +32,8 @@ export default function OrderFlowPage() {
 
   const [step, setStep] = useState<number>(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const isInitialMountRef = useRef<boolean>(true);
 
   useEffect(() => {
     const docParam = searchParams.get('doc');
@@ -42,6 +44,14 @@ export default function OrderFlowPage() {
     setStep(0);
     setErrors({});
   }, [resetOrder, searchParams, updateOrder]);
+
+  useEffect(() => {
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      return;
+    }
+    stepHeadingRef.current?.focus();
+  }, [step]);
 
   const selectedCertificate = CERTIFICATE_OPTIONS.find((c) => c.id === draft.certificateType) ?? null;
   const isInvalidDeathSelf = draft.certificateType === 'death' && draft.relationship === 'self';
@@ -126,10 +136,23 @@ export default function OrderFlowPage() {
         <Stepper currentStep={step} />
 
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          {step < 3 && (
+            <p className="mb-4 text-xs text-slate-500">
+              <span className="font-semibold text-red-600" aria-hidden="true">
+                *
+              </span>{' '}
+              Required field
+            </p>
+          )}
+
           {/* Step 0: Document Selection */}
           {step === 0 && (
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+              >
                 What document do you need?
               </h1>
               <p className="mt-1.5 text-sm text-slate-600">
@@ -138,7 +161,13 @@ export default function OrderFlowPage() {
               </p>
 
               <fieldset className="mt-6">
-                <legend className="sr-only">PSA Certificate Type</legend>
+                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                  Select a PSA certificate
+                  <span className="ml-1 text-red-600" aria-hidden="true">
+                    *
+                  </span>
+                  <span className="sr-only"> (required)</span>
+                </legend>
                 <div className="space-y-3">
                   {CERTIFICATE_OPTIONS.map((cert) => {
                     const isSelected = draft.certificateType === cert.id;
@@ -195,7 +224,11 @@ export default function OrderFlowPage() {
           {/* Step 1: Requester & Eligibility */}
           {step === 1 && (
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+              >
                 Who is this {selectedCertificate?.name ?? 'PSA certificate'} for?
               </h1>
               <p className="mt-1.5 text-sm text-slate-600">
@@ -203,7 +236,13 @@ export default function OrderFlowPage() {
               </p>
 
               <fieldset className="mt-6">
-                <legend className="sr-only">Relationship to certificate owner</legend>
+                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                  Relationship to certificate owner
+                  <span className="ml-1 text-red-600" aria-hidden="true">
+                    *
+                  </span>
+                  <span className="sr-only"> (required)</span>
+                </legend>
                 <div className="space-y-3">
                   {RELATIONSHIP_OPTIONS.map((option) => {
                     const isSelected = draft.relationship === option.id;
@@ -305,7 +344,11 @@ export default function OrderFlowPage() {
           {/* Step 2: Receiving / Fulfillment Option */}
           {step === 2 && (
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+              >
                 How would you like to receive it?
               </h1>
               <p className="mt-1.5 text-sm text-slate-600">
@@ -317,7 +360,13 @@ export default function OrderFlowPage() {
               </p>
 
               <fieldset className="mt-6">
-                <legend className="sr-only">Receiving method</legend>
+                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                  Receiving method
+                  <span className="ml-1 text-red-600" aria-hidden="true">
+                    *
+                  </span>
+                  <span className="sr-only"> (required)</span>
+                </legend>
                 <div className="space-y-3">
                   {RECEIVING_OPTIONS.map((option) => {
                     const isSelected = draft.receivingMethod === option.id;
@@ -397,7 +446,11 @@ export default function OrderFlowPage() {
               <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
                 Slice 2B Complete
               </span>
-              <h1 className="mt-3 text-2xl font-bold text-slate-900">
+              <h1
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="mt-3 text-2xl font-bold text-slate-900 focus:outline-none"
+              >
                 Certificate Details (Step 3)
               </h1>
               <p className="mt-2 text-sm text-slate-600">
