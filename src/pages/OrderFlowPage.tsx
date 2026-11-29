@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import Stepper from '../components/Stepper';
 import { useOrder } from '../context/OrderContext';
+import OrderMiddleSteps from './order/OrderMiddleSteps';
 import {
   CERTIFICATE_OPTIONS,
   RECEIVING_OPTIONS,
@@ -32,7 +33,7 @@ export default function OrderFlowPage() {
 
   const [step, setStep] = useState<number>(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const prevStepRef = useRef<number>(0);
 
   useEffect(() => {
@@ -85,6 +86,99 @@ export default function OrderFlowPage() {
       nextErrors.receivingMethod = 'Please choose how you would like to receive your certificate.';
     }
 
+    if (step === 3) {
+      const { ownerName, sexAtBirth, dateOfEvent, placeOfEvent, motherMaidenName, spouseName, purpose } =
+        draft.details;
+      if (!ownerName.firstName.trim()) {
+        nextErrors.firstName = 'Please enter the first name.';
+      }
+      if (!ownerName.noMiddleName && !ownerName.middleName.trim()) {
+        nextErrors.middleName = 'Please enter the middle name or check "No middle name".';
+      }
+      if (!ownerName.lastName.trim()) {
+        nextErrors.lastName = 'Please enter the last name.';
+      }
+      if (!sexAtBirth) {
+        nextErrors.sexAtBirth = 'Please select sex recorded at birth.';
+      }
+      if (!dateOfEvent.trim()) {
+        nextErrors.dateOfEvent = 'Please select the event date.';
+      }
+      if (!placeOfEvent.trim()) {
+        nextErrors.placeOfEvent = 'Please enter the city/municipality and province.';
+      }
+      if (draft.certificateType === 'birth' && !(motherMaidenName ?? '').trim()) {
+        nextErrors.motherMaidenName = "Please enter the mother's maiden full name.";
+      }
+      if (draft.certificateType === 'marriage' && !(spouseName ?? '').trim()) {
+        nextErrors.spouseName = "Please enter the spouse's full name.";
+      }
+      if (!purpose.trim()) {
+        nextErrors.purpose = 'Please select the purpose of your request.';
+      }
+    }
+
+    if (step === 4) {
+      const { fullName, mobileNumber, email, dateOfBirth } = draft.contact;
+      const digitsOnly = mobileNumber.replace(/\D/g, '');
+      const isValidPhone =
+        (digitsOnly.length >= 10 && digitsOnly.length <= 11) ||
+        (digitsOnly.length === 12 && digitsOnly.startsWith('63'));
+      const atIndex = email.indexOf('@');
+      const isValidEmail =
+        atIndex > 0 && email.indexOf('.', atIndex + 2) > atIndex + 1 && !email.includes(' ');
+
+      if (!fullName.trim()) {
+        nextErrors.contactFullName = "Please enter the requester's full name.";
+      }
+      if (!isValidPhone) {
+        nextErrors.mobileNumber = 'Please enter a valid 10–11 digit Philippine mobile number.';
+      }
+      if (!isValidEmail) {
+        nextErrors.email = 'Please enter a valid email address.';
+      }
+      if (!dateOfBirth.trim()) {
+        nextErrors.contactDob = "Please enter the requester's date of birth.";
+      }
+    }
+
+    if (step === 5) {
+      const method = draft.receivingMethod ?? 'home_delivery';
+      if (method === 'home_delivery') {
+        if (!draft.delivery.houseStreet.trim()) {
+          nextErrors.houseStreet = 'Please enter the house number and street.';
+        }
+        if (!draft.delivery.barangay.trim()) {
+          nextErrors.barangay = 'Please enter the barangay.';
+        }
+        if (!draft.delivery.cityMunicipality.trim()) {
+          nextErrors.cityMunicipality = 'Please enter the city or municipality.';
+        }
+        if (!draft.delivery.province.trim()) {
+          nextErrors.province = 'Please enter the province.';
+        }
+        if (!/^\d{4}$/.test(draft.delivery.postalCode.trim())) {
+          nextErrors.postalCode = 'Please enter a valid 4-digit postal code.';
+        }
+      } else if (method === 'branch_pickup') {
+        if (!draft.delivery.pickupBranch.trim()) {
+          nextErrors.pickupBranch = 'Please choose a pickup branch.';
+        }
+      } else if (method === 'international') {
+        if (!draft.delivery.destinationCountry.trim()) {
+          nextErrors.destinationCountry = 'Please enter your destination country.';
+        }
+        if (!draft.delivery.courierAcknowledged) {
+          nextErrors.courierAcknowledged =
+            'Please confirm that you understand international courier booking is self-arranged.';
+        }
+      }
+    }
+
+    if (step === 6 && !draft.isVerified) {
+      nextErrors.verification = 'Please complete the demo identity verification before continuing.';
+    }
+
     return nextErrors;
   };
 
@@ -96,12 +190,21 @@ export default function OrderFlowPage() {
     }
 
     setErrors({});
-    setStep((prev) => Math.min(prev + 1, 3));
+    setStep((prev) => Math.min(prev + 1, 7));
   };
 
   const handleBack = () => {
     setErrors({});
     setStep((prev) => Math.max(prev - 1, 0));
+  };
+
+  const clearError = (field: string) => {
+    setErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   };
 
   return (
@@ -135,7 +238,7 @@ export default function OrderFlowPage() {
         <Stepper currentStep={step} />
 
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          {step < 3 && (
+          {step < 7 && (
             <p className="mb-4 text-xs text-slate-500">
               <span className="font-semibold text-red-600" aria-hidden="true">
                 *
@@ -439,44 +542,37 @@ export default function OrderFlowPage() {
             </div>
           )}
 
-          {/* Temporary Step 3 Placeholder until Slice 2C */}
-          {step >= 3 && (
+          {/* Steps 3–6: Certificate Details, Contact, Delivery & Demo Verification */}
+          {step >= 3 && step <= 6 && (
+            <OrderMiddleSteps
+              step={step}
+              draft={draft}
+              selectedCertificate={selectedCertificate}
+              errors={errors}
+              stepHeadingRef={stepHeadingRef}
+              updateOrder={updateOrder}
+              clearError={clearError}
+            />
+          )}
+
+          {/* Temporary Step 7 Placeholder until Slice 2D */}
+          {step >= 7 && (
             <div className="py-4">
               <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                Slice 2B Complete
+                Slice 2C Complete
               </span>
               <h1
                 ref={stepHeadingRef}
                 tabIndex={-1}
                 className="mt-3 text-2xl font-bold text-slate-900 focus:outline-none"
               >
-                Certificate Details (Step 3)
+                Review Your Request (Step 7)
               </h1>
               <p className="mt-2 text-sm text-slate-600">
-                Your selections from Steps 0–2 are preserved in memory. Steps 3–6 (Certificate
-                Details, Contact, Delivery, and Demo Identity Verification) will be implemented in
-                Slice 2C.
+                All inputs from Steps 0–6 (including Demo Identity Verification) are stored in
+                memory. Steps 7–9 (Review with [Edit] jumps, Payment, and Confirmation) will be
+                implemented in Slice 2D.
               </p>
-              <dl className="mt-5 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-3">
-                <div>
-                  <dt className="text-xs font-medium text-slate-500">Document</dt>
-                  <dd className="mt-0.5 font-semibold text-slate-900">
-                    {selectedCertificate?.name ?? '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-slate-500">Requester</dt>
-                  <dd className="mt-0.5 font-semibold text-slate-900">
-                    {RELATIONSHIP_OPTIONS.find((r) => r.id === draft.relationship)?.label ?? '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-slate-500">Receiving</dt>
-                  <dd className="mt-0.5 font-semibold text-slate-900">
-                    {RECEIVING_OPTIONS.find((r) => r.id === draft.receivingMethod)?.label ?? '—'}
-                  </dd>
-                </div>
-              </dl>
             </div>
           )}
 
@@ -495,7 +591,7 @@ export default function OrderFlowPage() {
               <div />
             )}
 
-            {step < 3 && (
+            {step < 7 && (
               <button
                 type="button"
                 onClick={handleContinue}

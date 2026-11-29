@@ -92,14 +92,14 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 2C — Details, Contact, Delivery & Demo Verification (`step: 3..6`)
 - **Depends on:** Slice 2B. *(Note: split step views into `src/pages/order/` only if `OrderFlowPage.tsx` exceeds ~350 lines.)*
-- [ ] **Step 3 — Certificate Details (Shared Form):** Owner Name (`First`, `Middle` + `No middle name` checkbox, `Last`), Sex at birth, dynamically labeled Event Date & Event Place, Purpose, Copies (`1–5`), plus lightweight conditional fields (`fatherName`/`motherMaidenName` for Birth; `spouseName` for Marriage).
-- [ ] **Step 4 — Contact Info:** `My information is the same as the certificate owner` auto-fill checkbox, Requester Full Name, Mobile Number, Email, Date of Birth.
-- [ ] **Step 5 — Delivery Details (Lightweight Variants):**
+- [x] **Step 3 — Certificate Details (Shared Form):** Owner Name (`First`, `Middle` + `No middle name` checkbox, `Last`), Sex at birth, dynamically labeled Event Date & Event Place, Purpose, Copies (`1–5`), plus lightweight conditional fields (`fatherName`/`motherMaidenName` for Birth; `spouseName` for Marriage).
+- [x] **Step 4 — Contact Info:** `My information is the same as the certificate owner` auto-fill checkbox, Requester Full Name, Mobile Number, Email, Date of Birth.
+- [x] **Step 5 — Delivery Details (Lightweight Variants):**
   - *Home delivery:* plain text inputs (`House/Street`, `Barangay`, `City/Municipality`, `Province`, `Postal Code`).
   - *Branch pickup:* static 3-branch `<select>`.
   - *E-certificate:* read-only confirmation of recipient email.
   - *International:* Destination Country text input + self-arranged courier acknowledgment checkbox.
-- [ ] **Step 6 — Identity Verification (Inline Demo Card):** Explains ID + camera requirements; clicking `Begin Verification` runs a ~600ms `"Verifying (Demo)..."` state and flips `isVerified = true` with a green `✓ Identity Verified (Demo)` banner unlocking `Continue`.
+- [x] **Step 6 — Identity Verification (Inline Demo Card):** Explains ID + camera requirements; clicking `Begin Verification` runs a ~600ms `"Verifying (Demo)..."` state and flips `isVerified = true` with a green `✓ Identity Verified (Demo)` banner unlocking `Continue`.
 
 ### Slice 2D — Review, Simulated Payment & Confirmation (`step: 7..9`)
 - **Depends on:** Slice 2C.
