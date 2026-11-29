@@ -170,7 +170,7 @@
 
 .home-hero {
   --home-gradient-start: #4c7c0c;
-  --home-gradient-end: #79c90f;
+  --home-gradient-end: #637b12;
   --home-hero-outer-space: clamp(3rem, 5vw, 4.5rem);
   background: linear-gradient(to bottom, var(--home-gradient-start), var(--home-gradient-end));
   color: var(--home-white);
@@ -644,10 +644,6 @@
 
 .home-receiving-table td {
   color: var(--home-muted);
-}
-
-.home-receiving-table tbody td:nth-child(2) {
-  white-space: nowrap;
 }
 
 .home-receiving-table .home-receiving-condition {

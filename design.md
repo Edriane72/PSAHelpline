@@ -242,6 +242,7 @@ The reference establishes desktop intent. These rules provide a practical contin
 
 Before accepting a future redesign slice:
 
+- [ ] Privacy follow-up for `src/assets/illustrations/Certificate_Fan.png`: verify that readable certificate details in the downloadable original are approved fictional data, or sanitize the source image before public release. Preserve the fan composition and homepage layout.
 - [ ] Compare the first three homepage sections against the supplied reference: hero identity, readiness hierarchy, pale green document section, five-card order, and restrained artwork.
 - [ ] Verify Figtree/Instrument Sans loading and fallback wrapping; confirm there is no accidental inheritance of the former Inter/blue-primary system.
 - [ ] Check default, hover, pressed, focus, disabled, loading, selected, error, and empty states where applicable.

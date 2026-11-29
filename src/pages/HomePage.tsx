@@ -259,7 +259,8 @@ export default function HomePage() {
         <div className="home-container">
           <h2 id="home-receiving-title">Receiving options</h2>
           <p id="home-receiving-intro" className="home-intro">
-            Compare delivery, pickup, and digital options. Times are estimated after PSA release.
+            Compare delivery, pickup, and digital options. Home delivery estimates start after
+            PSA release.
           </p>
 
           <div className="home-lower-content">
@@ -287,7 +288,7 @@ export default function HomePage() {
                   {RECEIVING_OPTIONS.map((option) => (
                     <tr key={option.id}>
                       <th scope="row">{option.label}</th>
-                      <td>{option.typicalTime.replace(' (PSA release)', '')}</td>
+                      <td>{option.typicalTime}</td>
                       <td>{option.availability}</td>
                       <td className={option.id === 'international' ? 'home-receiving-condition' : undefined}>
                         {option.importantDetail}
