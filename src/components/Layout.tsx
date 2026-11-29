@@ -4,9 +4,10 @@ import { FileCheck2, Phone, ShieldCheck } from 'lucide-react';
 
 interface LayoutProps {
   children: ReactNode;
+  header?: ReactNode;
 }
 
-export default function Layout({ children }: LayoutProps) {
+export default function Layout({ children, header }: LayoutProps) {
   const { pathname } = useLocation();
 
   return (
@@ -18,7 +19,7 @@ export default function Layout({ children }: LayoutProps) {
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      {header ?? <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
           <Link
             to="/"
@@ -78,7 +79,7 @@ export default function Layout({ children }: LayoutProps) {
             </Link>
           </div>
         </div>
-      </header>
+      </header>}
 
       <main id="main-content" className="flex-1">
         {children}
