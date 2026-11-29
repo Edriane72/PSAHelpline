@@ -21,6 +21,7 @@ interface OrderFinalStepsProps {
   step: number;
   draft: OrderDraft;
   submittedOrder: SubmittedOrder | null;
+  isProcessingPayment: boolean;
   errors: Record<string, string>;
   stepHeadingRef: RefObject<HTMLHeadingElement>;
   updateOrder: (patch: Partial<OrderDraft>) => void;
@@ -32,6 +33,7 @@ export default function OrderFinalSteps({
   step,
   draft,
   submittedOrder,
+  isProcessingPayment,
   errors,
   stepHeadingRef,
   updateOrder,
@@ -397,7 +399,7 @@ export default function OrderFinalSteps({
           <p className="text-2xl font-bold text-blue-800">₱{totalAmount}.00</p>
         </div>
 
-        <fieldset className="mt-6">
+        <fieldset disabled={isProcessingPayment} className="mt-6 disabled:opacity-60">
           <legend className="mb-3 text-sm font-semibold text-slate-800">
             Choose a payment method
             <span className="ml-1 text-red-600" aria-hidden="true">
@@ -411,7 +413,9 @@ export default function OrderFinalSteps({
               return (
                 <label
                   key={option.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
+                  className={`flex items-start gap-3 rounded-xl border p-4 transition ${
+                    isProcessingPayment ? 'cursor-not-allowed' : 'cursor-pointer'
+                  } ${
                     isSelected
                       ? 'border-blue-700 bg-blue-50/60 ring-1 ring-blue-700'
                       : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'

@@ -702,6 +702,7 @@ export default function OrderFlowPage() {
               step={step}
               draft={draft}
               submittedOrder={submittedOrder}
+              isProcessingPayment={isProcessingPayment}
               errors={errors}
               stepHeadingRef={stepHeadingRef}
               updateOrder={updateOrder}
