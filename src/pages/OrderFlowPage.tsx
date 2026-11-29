@@ -113,26 +113,27 @@ export default function OrderFlowPage() {
       if (draft.certificateType === 'marriage' && !(spouseName ?? '').trim()) {
         nextErrors.spouseName = "Please enter the spouse's full name.";
       }
-      if (!purpose.trim()) {
+      const validPurposes = selectedCertificate?.purposes ?? [];
+      if (!purpose.trim() || !validPurposes.includes(purpose)) {
         nextErrors.purpose = 'Please select the purpose of your request.';
       }
     }
 
     if (step === 4) {
       const { fullName, mobileNumber, email, dateOfBirth } = draft.contact;
-      const digitsOnly = mobileNumber.replace(/\D/g, '');
+      const trimmedPhone = mobileNumber.trim();
+      const normalizedPhone = trimmedPhone.replace(/[\s-]/g, '');
       const isValidPhone =
-        (digitsOnly.length >= 10 && digitsOnly.length <= 11) ||
-        (digitsOnly.length === 12 && digitsOnly.startsWith('63'));
-      const atIndex = email.indexOf('@');
-      const isValidEmail =
-        atIndex > 0 && email.indexOf('.', atIndex + 2) > atIndex + 1 && !email.includes(' ');
+        /^\+?[\d\s-]+$/.test(trimmedPhone) &&
+        /^(?:\+639\d{9}|09\d{9}|9\d{9})$/.test(normalizedPhone);
+      const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 
       if (!fullName.trim()) {
         nextErrors.contactFullName = "Please enter the requester's full name.";
       }
       if (!isValidPhone) {
-        nextErrors.mobileNumber = 'Please enter a valid 10–11 digit Philippine mobile number.';
+        nextErrors.mobileNumber =
+          'Please enter a valid Philippine mobile number (e.g. 09171234567 or +639171234567).';
       }
       if (!isValidEmail) {
         nextErrors.email = 'Please enter a valid email address.';
@@ -289,7 +290,13 @@ export default function OrderFlowPage() {
                           checked={isSelected}
                           aria-required="true"
                           onChange={() => {
-                            updateOrder({ certificateType: cert.id });
+                            const purposeStillValid = cert.purposes.includes(draft.details.purpose);
+                            updateOrder({
+                              certificateType: cert.id,
+                              ...(purposeStillValid
+                                ? {}
+                                : { details: { ...draft.details, purpose: '' } }),
+                            });
                             setErrors({});
                           }}
                           className="mt-1 h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
