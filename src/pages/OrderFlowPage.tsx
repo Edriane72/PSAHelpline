@@ -8,17 +8,19 @@ import {
   CheckCircle2,
   FileCheck2,
   Info,
+  Loader2,
 } from 'lucide-react';
 import Stepper from '../components/Stepper';
 import { useOrder } from '../context/OrderContext';
 import OrderMiddleSteps from './order/OrderMiddleSteps';
+import OrderFinalSteps from './order/OrderFinalSteps';
 import {
   CERTIFICATE_OPTIONS,
   RECEIVING_OPTIONS,
   RELATIONSHIP_OPTIONS,
   getUnitPrice,
 } from '../mockData';
-import type { CertificateType } from '../types';
+import type { CertificateType, SubmittedOrder } from '../types';
 
 const VALID_DOC_TYPES = new Set<string>(['birth', 'marriage', 'death', 'cenomar', 'cenodeath']);
 
@@ -29,12 +31,16 @@ function isCertificateType(value: string | null): value is CertificateType {
 export default function OrderFlowPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { draft, updateOrder, resetOrder } = useOrder();
+  const { draft, updateOrder, resetOrder, saveSubmittedOrder } = useOrder();
 
   const [step, setStep] = useState<number>(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isEditingFromReview, setIsEditingFromReview] = useState<boolean>(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
+  const [submittedOrder, setSubmittedOrder] = useState<SubmittedOrder | null>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const prevStepRef = useRef<number>(0);
+  const paymentTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const docParam = searchParams.get('doc');
@@ -44,7 +50,17 @@ export default function OrderFlowPage() {
     }
     setStep(0);
     setErrors({});
+    setIsEditingFromReview(false);
+    setSubmittedOrder(null);
   }, [resetOrder, searchParams, updateOrder]);
+
+  useEffect(() => {
+    return () => {
+      if (paymentTimerRef.current !== null) {
+        window.clearTimeout(paymentTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (prevStepRef.current !== step) {
@@ -66,14 +82,14 @@ export default function OrderFlowPage() {
     }
   };
 
-  const validateCurrentStep = (): Record<string, string> => {
+  const validateStep = (targetStep: number): Record<string, string> => {
     const nextErrors: Record<string, string> = {};
 
-    if (step === 0 && !draft.certificateType) {
+    if (targetStep === 0 && !draft.certificateType) {
       nextErrors.certificateType = 'Please select the PSA certificate you need.';
     }
 
-    if (step === 1) {
+    if (targetStep === 1) {
       if (!draft.relationship) {
         nextErrors.relationship = 'Please select who this certificate is for.';
       } else if (draft.certificateType === 'death' && draft.relationship === 'self') {
@@ -82,11 +98,11 @@ export default function OrderFlowPage() {
       }
     }
 
-    if (step === 2 && !draft.receivingMethod) {
+    if (targetStep === 2 && !draft.receivingMethod) {
       nextErrors.receivingMethod = 'Please choose how you would like to receive your certificate.';
     }
 
-    if (step === 3) {
+    if (targetStep === 3) {
       const { ownerName, sexAtBirth, dateOfEvent, placeOfEvent, motherMaidenName, spouseName, purpose } =
         draft.details;
       if (!ownerName.firstName.trim()) {
@@ -119,7 +135,7 @@ export default function OrderFlowPage() {
       }
     }
 
-    if (step === 4) {
+    if (targetStep === 4) {
       const { fullName, mobileNumber, email, dateOfBirth } = draft.contact;
       const trimmedPhone = mobileNumber.trim();
       const normalizedPhone = trimmedPhone.replace(/[\s-]/g, '');
@@ -143,7 +159,7 @@ export default function OrderFlowPage() {
       }
     }
 
-    if (step === 5) {
+    if (targetStep === 5) {
       const method = draft.receivingMethod ?? 'home_delivery';
       if (method === 'home_delivery') {
         if (!draft.delivery.houseStreet.trim()) {
@@ -176,22 +192,140 @@ export default function OrderFlowPage() {
       }
     }
 
-    if (step === 6 && !draft.isVerified) {
+    if (targetStep === 6 && !draft.isVerified) {
       nextErrors.verification = 'Please complete the demo identity verification before continuing.';
+    }
+
+    if (targetStep === 7) {
+      if (!draft.agreements.accuracyConfirmed) {
+        nextErrors.accuracyConfirmed = 'Please confirm that your details are accurate.';
+      }
+      if (!draft.agreements.termsAccepted) {
+        nextErrors.termsAccepted = 'Please accept the User Agreement and Privacy Policy.';
+      }
+    }
+
+    if (targetStep === 8 && !draft.paymentMethod) {
+      nextErrors.paymentMethod = 'Please choose a payment method to continue.';
     }
 
     return nextErrors;
   };
 
-  const handleContinue = () => {
-    const stepErrors = validateCurrentStep();
+  const findFirstInvalidStep = (): number | null => {
+    for (let idx = 0; idx <= 6; idx += 1) {
+      if (Object.keys(validateStep(idx)).length > 0) {
+        return idx;
+      }
+    }
+    return null;
+  };
+
+  const handleSubmitPayment = () => {
+    if (isProcessingPayment) return;
+    const stepErrors = validateStep(8);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
       return;
     }
 
     setErrors({});
-    setStep((prev) => Math.min(prev + 1, 7));
+    setIsProcessingPayment(true);
+
+    const certType = draft.certificateType ?? 'birth';
+    const rel = draft.relationship ?? 'self';
+    const recMethod = draft.receivingMethod ?? 'home_delivery';
+    const payMethod = draft.paymentMethod ?? 'gcash';
+    const unitPrice = getUnitPrice(certType, recMethod);
+    const totalAmount = unitPrice * draft.details.copies;
+    const recOption = RECEIVING_OPTIONS.find((r) => r.id === recMethod);
+    const ownerDisplayName = [
+      draft.details.ownerName.firstName,
+      draft.details.ownerName.noMiddleName ? '' : draft.details.ownerName.middleName,
+      draft.details.ownerName.lastName,
+    ]
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join(' ');
+    const randomSix = String(Math.floor(100000 + Math.random() * 900000));
+
+    const completedOrder: SubmittedOrder = {
+      referenceNumber: `PSA-2026-${randomSix}`,
+      submittedAt: new Date().toISOString(),
+      certificateType: certType,
+      relationship: rel,
+      receivingMethod: recMethod,
+      ownerDisplayName: ownerDisplayName || draft.contact.fullName.trim(),
+      contactEmail: draft.contact.email.trim(),
+      contactMobile: draft.contact.mobileNumber.trim(),
+      paymentMethod: payMethod,
+      copies: draft.details.copies,
+      unitPrice,
+      totalAmount,
+      estimatedDelivery: recOption?.typicalTime ?? '3–8 working days after PSA release',
+      stageIndex: 0,
+    };
+
+    paymentTimerRef.current = window.setTimeout(() => {
+      saveSubmittedOrder(completedOrder);
+      setSubmittedOrder(completedOrder);
+      resetOrder();
+      setIsProcessingPayment(false);
+      setIsEditingFromReview(false);
+      setStep(9);
+      paymentTimerRef.current = null;
+    }, 600);
+  };
+
+  const handleContinue = () => {
+    if (step === 8) {
+      handleSubmitPayment();
+      return;
+    }
+
+    const stepErrors = validateStep(step);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      return;
+    }
+
+    setErrors({});
+    if (isEditingFromReview && step < 7) {
+      const firstInvalid = findFirstInvalidStep();
+      if (firstInvalid === null) {
+        setIsEditingFromReview(false);
+        setStep(7);
+        return;
+      }
+      setStep(firstInvalid);
+      return;
+    }
+
+    setStep((prev) => Math.min(prev + 1, 8));
+  };
+
+  const handleReturnToReview = () => {
+    const stepErrors = validateStep(step);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      return;
+    }
+
+    setErrors({});
+    const firstInvalid = findFirstInvalidStep();
+    if (firstInvalid !== null) {
+      setStep(firstInvalid);
+      return;
+    }
+
+    setIsEditingFromReview(false);
+    setStep(7);
+  };
+
+  const handleEditStep = (targetStep: number) => {
+    setErrors({});
+    setIsEditingFromReview(true);
+    setStep(targetStep);
   };
 
   const handleBack = () => {
@@ -236,10 +370,10 @@ export default function OrderFlowPage() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-8">
-        <Stepper currentStep={step} />
+        {step < 9 && <Stepper currentStep={step} />}
 
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          {step < 7 && (
+          {step < 9 && (
             <p className="mb-4 text-xs text-slate-500">
               <span className="font-semibold text-red-600" aria-hidden="true">
                 *
@@ -562,53 +696,72 @@ export default function OrderFlowPage() {
             />
           )}
 
-          {/* Temporary Step 7 Placeholder until Slice 2D */}
+          {/* Steps 7–9: Review, Simulated Payment & Confirmation */}
           {step >= 7 && (
-            <div className="py-4">
-              <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                Slice 2C Complete
-              </span>
-              <h1
-                ref={stepHeadingRef}
-                tabIndex={-1}
-                className="mt-3 text-2xl font-bold text-slate-900 focus:outline-none"
-              >
-                Review Your Request (Step 7)
-              </h1>
-              <p className="mt-2 text-sm text-slate-600">
-                All inputs from Steps 0–6 (including Demo Identity Verification) are stored in
-                memory. Steps 7–9 (Review with [Edit] jumps, Payment, and Confirmation) will be
-                implemented in Slice 2D.
-              </p>
-            </div>
+            <OrderFinalSteps
+              step={step}
+              draft={draft}
+              submittedOrder={submittedOrder}
+              isProcessingPayment={isProcessingPayment}
+              errors={errors}
+              stepHeadingRef={stepHeadingRef}
+              updateOrder={updateOrder}
+              clearError={clearError}
+              onEditStep={handleEditStep}
+            />
           )}
 
           {/* Wizard Navigation Footer */}
-          <div className="mt-8 flex items-center justify-between gap-4 border-t border-slate-200 pt-6">
-            {step > 0 ? (
-              <button
-                type="button"
-                onClick={handleBack}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Back</span>
-              </button>
-            ) : (
-              <div />
-            )}
+          {step < 9 && (
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6">
+              {step > 0 ? (
+                <button
+                  type="button"
+                  disabled={isProcessingPayment}
+                  onClick={handleBack}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Back</span>
+                </button>
+              ) : (
+                <div />
+              )}
 
-            {step < 7 && (
-              <button
-                type="button"
-                onClick={handleContinue}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
-              >
-                <span>Continue</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {isEditingFromReview && step < 7 && (
+                  <button
+                    type="button"
+                    onClick={handleReturnToReview}
+                    className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-800 hover:bg-blue-100"
+                  >
+                    <span>Return to Review</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  disabled={isProcessingPayment}
+                  onClick={handleContinue}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {isProcessingPayment && (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  )}
+                  <span>
+                    {step === 7
+                      ? 'Proceed to Payment'
+                      : step === 8
+                        ? isProcessingPayment
+                          ? 'Processing Payment...'
+                          : `Pay ₱${getUnitPrice(draft.certificateType ?? 'birth', draft.receivingMethod ?? 'home_delivery') * draft.details.copies}.00`
+                        : 'Continue'}
+                  </span>
+                  {step < 8 && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </div>
