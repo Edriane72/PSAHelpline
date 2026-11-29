@@ -34,11 +34,11 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 1A — Repo Scaffold & Boundary Isolation
 - **Depends on:** Pre-flight team sign-off.
-- [ ] Initialize Vite + React 18 + TypeScript (`strict: true`) + Tailwind CSS in project root.
-- [ ] Configure `.gitignore` to exclude `original assets/`, `node_modules/`, and `dist/`.
-- [ ] Configure `tsconfig.json` (`strict: true`, `include: ["src"]`) so `original assets/` and `reference/` are excluded from compilation.
-- [ ] Configure `src/index.css` with unified light-mode base styles (`bg-slate-50`, single font family, visible `focus-visible` outlines).
-- [ ] Wire 4 routes in `src/App.tsx` (`/`, `/order`, `/track`, `/faqs`) with placeholder pages (`OrderProvider` is added in Slice 2A).
+- [x] Initialize Vite + React 18 + TypeScript (`strict: true`) + Tailwind CSS in project root.
+- [x] Configure `.gitignore` to exclude `original assets/`, `node_modules/`, and `dist/`.
+- [x] Configure `tsconfig.json` (`strict: true`, `include: ["src"]`) so `original assets/` and `reference/` are excluded from compilation.
+- [x] Configure `src/index.css` with unified light-mode base styles (`bg-slate-50`, single font family, visible `focus-visible` outlines).
+- [x] Wire 4 routes in `src/App.tsx` (`/`, `/order`, `/track`, `/faqs`) with placeholder pages (`OrderProvider` is added in Slice 2A).
 
 ### Slice 1B — Data Contracts & Mock Data
 - **Depends on:** Slice 1A.
@@ -52,9 +52,9 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 1C — Layout Shell, Modal & Homepage (`/`)
 - **Depends on:** Slice 1B.
-- [ ] Build `src/components/Layout.tsx`: persistent global Header (`PSAHelpline.ph`, nav links `Services`, `Fees & Delivery`, `Requirements`, `Help & FAQs`, `Track Application`, high-contrast `Start a Request` CTA) + consistent Footer + centered desktop-first container (`max-w-5xl`).
-- [ ] Build `src/components/DocumentModal.tsx`: accessible modal showing eligibility, valid IDs, fee, and processing time when clicking `View Details →` on any document card.
-- [ ] Build `src/pages/HomePage.tsx` implementing all 8 wireframe sections with anchor IDs and a ~5-line `useEffect` on `location.hash` so header anchor links (`/#documents`, `/#receiving`, `/#before-you-start`, `/#need-help`) scroll cleanly when navigated from `/track` or `/faqs`:
+- [x] Build `src/components/Layout.tsx`: persistent global Header (`PSAHelpline.ph`, nav links `Services`, `Fees & Delivery`, `Requirements`, `Help & FAQs`, `Track Application`, high-contrast `Start a Request` CTA) + consistent Footer + centered desktop-first container (`max-w-5xl`).
+- [x] Build `src/components/DocumentModal.tsx`: accessible modal showing eligibility, valid IDs, fee, and processing time when clicking `View Details →` on any document card.
+- [x] Build `src/pages/HomePage.tsx` implementing all 8 wireframe sections with anchor IDs and a ~5-line `useEffect` on `location.hash` so header anchor links (`/#documents`, `/#receiving`, `/#before-you-start`, `/#need-help`) scroll cleanly when navigated from `/track` or `/faqs`:
   1. Hero (*"Request a PSA certificate online"* covering all 5 docs + `Start a new request` & `Track an application`).
   2. *Before You Start* (`#before-you-start`: 18+ & authorized, starting fee, typical processing time).
   3. *Choose a Document* (`#documents`: 5 cards with `View Details →` modal + direct `Request this document` link to `/order?doc=<certificateType>`).
@@ -65,7 +65,7 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
   8. *Need Help?* (`#need-help`: Track Application card, Support hotline `(02) 8737-1111` Mon–Sat 8:00 AM–5:00 PM, Help Center card).
 
 ### Phase 1 Exit Gate & Docs Handoff
-- [ ] **Build Gate:** `npx tsc --noEmit` passes with **0 errors**.
+- [x] **Build Gate:** `npx tsc --noEmit` passes with **0 errors**.
 - [ ] **Functional Gate:** All 8 homepage sections render cleanly at `1440×900` and `1280×800`; all header anchor links scroll to targets; `DocumentModal` opens/closes cleanly for all 5 certificates; zero dead links or console errors.
 - [ ] **ACM Paper Handoff (Tech → Docs):** Share Day 1 Homepage preview with **Cruz** & **Cusipag** to capture "After" Homepage screenshots and draft the Problem #1, #2, #3, #5, #7, #8, and #9 redesign comparisons.
 
