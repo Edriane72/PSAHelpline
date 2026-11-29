@@ -134,7 +134,7 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 3B — Interactive Help & FAQs (`/faqs`)
 - **Depends on:** Phase 1 (`src/mockData.ts` FAQ data).
-- [ ] Build `src/pages/HelpFaqsPage.tsx`:
+- [x] Build `src/pages/HelpFaqsPage.tsx`:
   - Real-time client-side keyword search input.
   - Category filter pills (*All*, *Ordering*, *Payments*, *Delivery & Pickup*, *International*, *ID Verification*, *Delays*).
   - Accessible expandable accordions (`aria-expanded`, keyboard operable).
