@@ -3,7 +3,7 @@
 
 | Metadata | Details |
 | :--- | :--- |
-| **Companion Doc** | [prd.md](file:///c:/Users/Edriane/Downloads/PSAHelpline/reference/prd.md) |
+| **Companion Doc** | [prd.md](./prd.md) |
 | **Core Stack** | React 18+ (Vite) · TypeScript (`strict: true`) · Tailwind CSS |
 | **Runtime Mode** | 100% Client-Side Frontend Prototype (In-Memory Wizard + `localStorage` Submitted Orders) |
 | **Reference Assets** | `original assets/` (Read-only, isolated & gitignored from production builds) |

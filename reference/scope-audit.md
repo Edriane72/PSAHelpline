@@ -3,7 +3,7 @@
 
 | Metadata | Details |
 | :--- | :--- |
-| **Audited Documents** | [prd.md], [architecture.md]|
+| **Audited Documents** | [prd.md](./prd.md), [architecture.md](./architecture.md) |
 | **Constraint** | Strict 3-day solo/student academic prototype deadline (COMP 013 HCI) |
 | **Goal** | Cut over-engineered or redundant scope while preserving all 9 HCI problem fixes and benchmark usability tasks (`T1`–`T5`) |
 
