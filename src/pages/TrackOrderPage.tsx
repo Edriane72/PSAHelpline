@@ -34,6 +34,7 @@ export default function TrackOrderPage() {
   const { getSubmittedOrders } = useOrder();
 
   const [query, setQuery] = useState<string>('');
+  const [searchedRef, setSearchedRef] = useState<string>('');
   const [hasSearched, setHasSearched] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<string>('');
   const [matchedOrder, setMatchedOrder] = useState<SubmittedOrder | null>(null);
@@ -68,6 +69,7 @@ export default function TrackOrderPage() {
     if (!trimmed) return;
 
     setQuery(trimmed);
+    setSearchedRef(trimmed);
     setValidationError('');
     setHasSearched(true);
     setMatchedOrder(lookupOrder(trimmed));
@@ -77,6 +79,7 @@ export default function TrackOrderPage() {
     const trimmed = rawRef.trim();
     if (!trimmed) {
       setValidationError('Please enter a Reference Number (for example, PSA-2026-104821).');
+      setSearchedRef('');
       setHasSearched(false);
       setMatchedOrder(null);
       return;
@@ -84,6 +87,7 @@ export default function TrackOrderPage() {
 
     setValidationError('');
     setQuery(trimmed);
+    setSearchedRef(trimmed);
     setHasSearched(true);
     setMatchedOrder(lookupOrder(trimmed));
     setSearchParams({ ref: trimmed }, { replace: true });
@@ -213,7 +217,7 @@ export default function TrackOrderPage() {
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
               <div>
                 <h2 className="text-base font-bold text-red-900">
-                  No order found for &ldquo;{query.trim()}&rdquo;
+                  No order found for &ldquo;{searchedRef}&rdquo;
                 </h2>
                 <p className="mt-1 text-red-800">
                   Please check the spelling of your Reference Number (format:{' '}
