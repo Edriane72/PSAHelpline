@@ -33,7 +33,7 @@ export default function OrderFlowPage() {
   const [step, setStep] = useState<number>(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const isInitialMountRef = useRef<boolean>(true);
+  const prevStepRef = useRef<number>(0);
 
   useEffect(() => {
     const docParam = searchParams.get('doc');
@@ -46,11 +46,10 @@ export default function OrderFlowPage() {
   }, [resetOrder, searchParams, updateOrder]);
 
   useEffect(() => {
-    if (isInitialMountRef.current) {
-      isInitialMountRef.current = false;
-      return;
+    if (prevStepRef.current !== step) {
+      stepHeadingRef.current?.focus();
+      prevStepRef.current = step;
     }
-    stepHeadingRef.current?.focus();
   }, [step]);
 
   const selectedCertificate = CERTIFICATE_OPTIONS.find((c) => c.id === draft.certificateType) ?? null;
