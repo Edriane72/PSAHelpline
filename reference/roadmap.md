@@ -125,7 +125,7 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 3A — Order Status Tracker (`/track`)
 - **Depends on:** Phase 2 Gate (`psa_submitted_orders_v1` & `SEED_ORDERS`).
-- [ ] Build `src/pages/TrackOrderPage.tsx`:
+- [x] Build `src/pages/TrackOrderPage.tsx`:
   - Reference ID input + auto-read `?ref=...` query parameter on mount so Confirmation's `Track this request` loads immediately.
   - Clickable sample Reference ID pills (from `SEED_ORDERS`) so usability testers can test tracking with one click.
   - Lookup order: check `localStorage` (`psa_submitted_orders_v1`) first, then `SEED_ORDERS` in `src/mockData.ts`.
