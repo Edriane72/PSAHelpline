@@ -142,10 +142,10 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 3C — Final Polish, Accessibility Check & Production Build
 - **Depends on:** Slices 3A & 3B.
-- [ ] Audit WCAG 2.1 AA text contrast (≥ 4.5:1), visible `focus-visible` rings, semantic landmarks (`header`, `nav`, `main`, `footer`), and keyboard tab flow across all 4 routes.
-- [ ] Verify desktop-first viewports (`1440×900` and `1280×800`) have no layout breakage or horizontal overflow.
-- [ ] Confirm zero references to `original assets/` in `src/`, `tsconfig.json`, or Vite build output.
-- [ ] Run `npx tsc --noEmit` and `npm run build` and confirm **0 errors / clean production bundle**.
+- [x] Audit WCAG 2.1 AA text contrast (≥ 4.5:1), visible `focus-visible` rings, semantic landmarks (`header`, `nav`, `main`, `footer`), and keyboard tab flow across all 4 routes.
+- [x] Verify desktop-first viewports (`1440×900` and `1280×800`) have no layout breakage or horizontal overflow.
+- [x] Confirm zero references to `original assets/` in `src/`, `tsconfig.json`, or Vite build output.
+- [x] Run `npx tsc --noEmit` and `npm run build` and confirm **0 errors / clean production bundle**.
 
 ### Phase 3 Exit Gate & Final HCI Evaluation Handoff
 - [ ] **Usability Gate (`T4`):** Tracking works for both a newly placed order from `T1` (via `/track?ref=...` and manual entry) and all pre-seeded mock Reference IDs, plus not-found state.

@@ -213,8 +213,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <table className="w-full border-collapse text-left text-sm">
+          <div className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full min-w-[600px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
                   <th className="px-5 py-3.5">Option</th>
@@ -374,24 +374,35 @@ export default function HomePage() {
           <div className="mt-8 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
             {previewFaqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
+              const triggerId = `home-faq-trigger-${faq.id}`;
+              const panelId = `home-faq-panel-${faq.id}`;
               return (
                 <div key={faq.id}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50"
-                  >
-                    <span>{faq.question}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
+                  <h3 className="m-0">
+                    <button
+                      id={triggerId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50"
+                    >
+                      <span>{faq.question}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-slate-600 transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </h3>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-sm leading-relaxed text-slate-600">
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      className="px-5 pb-4 text-sm leading-relaxed text-slate-600"
+                    >
                       {faq.answer}
                     </div>
                   )}
