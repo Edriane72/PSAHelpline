@@ -78,7 +78,7 @@ Redesign the `psahelpline.ph` web experience into a clear, trustworthy, accessib
 | **09b** | `09_order_review-payment` | **Step 7: Payment (Simulated)** | `Payment` | Displays Amount Due (`unitFee × copies`). Radio list: Credit/Debit Card, GCash, Maya, QR PH, Online Banking, Over-the-Counter (7-Eleven / Palawan). Dynamic instructions panel updates immediately per selection. Clicking `Pay ₱XXX.00` triggers a ~600ms processing state → Confirmation. |
 | **09c** | `09_order_confirmation` | **Confirmation: Request Received** | Complete | Displays success icon, Estimated Delivery window, Payment Method, Email, Mobile No., Amount Paid, and generated Reference ID (`PSA-2026-XXXXXX`). Saves mock order to `localStorage` so `Track this request` loads its live status immediately. **Exit:** `Track this request` (`/track?ref=...`) or `Return to Home`. |
 
-> **`[TO CONFIRM WITH TEAM]`:** Verify exact certificate unit fees (e.g., ₱365.00 for Birth/Marriage/Death delivery, ₱420.00 for CENOMAR/CENODEATH, ₱300.00 for Branch Pickup) against `original assets/` before finalizing `src/mockData.ts`.
+> **Confirmed Unit Pricing (`src/mockData.ts`):** Birth / Marriage / Death — `₱365.00` (Home Delivery, E-Certificate, or International base + self-arranged courier) and `₱300.00` (Branch Pickup). CENOMAR / CENODEATH — `₱420.00` (Home Delivery, E-Certificate, or International base + self-arranged courier) and `₱355.00` (Branch Pickup).
 
 ### 3.2 Secondary Screens & Anchored Sections
 
@@ -98,7 +98,7 @@ Redesign the `psahelpline.ph` web experience into a clear, trustworthy, accessib
 - **Global Header:** Brand logo (`PSAHelpline.ph`), primary navigation links (`Services`, `Fees & Delivery`, `Requirements`, `Help & FAQs`, `Track Application`), and a high-contrast primary CTA (`Start a Request`).
 - **Wizard Header & Stepper:** Focused header with `PSAHelpline.ph`, a `Save and Exit` button (confirms exit and returns to `/`), and a horizontal stepper showing completed, active, and upcoming stages (`Document`, `Requester`, `Receiving`, `Details`, `Delivery & Verification`, `Review`, `Payment`) plus `Step X of 7` indicator.
 - **Back & `[Edit]` Navigation:** Every step after Step 1 includes `← Back` preserving entered data. Clicking `[Edit]` on Review jumps directly to the target step without clearing other entered values.
-- **Session Reset:** Active wizard state lives in memory so starting a new request on `/order` always begins cleanly between usability test tasks.
+- **Session Reset:** Active wizard state lives in memory and calls `resetOrder()` on `/order` mount (before applying optional `?doc=` pre-selection), on `Save and Exit`, and immediately after saving an order on Confirmation so every usability test task starts cleanly.
 
 ### 4.2 Forms, Validation & Fee Calculation
 - **Required Field Signifiers:** Every required label displays a red asterisk (`*`) with `aria-required="true"` and a form legend (`* Required field`).
@@ -137,7 +137,7 @@ Supports measuring **Task Completion Rate**, **Time on Task**, **Error Count**, 
 | :--- | :--- | :--- | :--- |
 | **T1** | Aldous (Student) | Find the cost of a Birth Certificate and complete a self-request for Home Delivery paid via GCash. | Reaches Confirmation screen with generated Reference ID and correct fee. |
 | **T2** | John (Cash Payer) | Request a Marriage Certificate for himself and choose Over-the-Counter (7-Eleven / Palawan) payment, then locate payment instructions. | Selects Marriage Certificate, views OTC instructions on Payment step, and completes mock order. |
-| **T3** | Lebron (OFW) | Check international delivery requirements for a CENOMAR and identify whether courier booking is included. | Locates explicit self-arranged courier disclosure on Homepage or Step 3 without digging through FAQ. |
+| **T3** | Lebron (OFW) | Check international delivery requirements for a CENOMAR and identify whether courier booking is included. | Locates explicit self-arranged courier disclosure on Homepage, `step 2 (Receiving)`, or `step 5 (Delivery)` without digging through FAQ. |
 | **T4** | All Personas | Track an existing order (or the order just placed in T1) and check its current fulfillment stage. | Enters Reference ID on `/track` and reads the active timeline stage. |
 | **T5** | All Personas | Recover from a form mistake: go back from Review to edit a misspelled name or delivery address without losing other form inputs. | Uses `[Edit]` or `← Back`, updates field, and returns to Review with all other data intact. |
 

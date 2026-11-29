@@ -18,16 +18,16 @@
 | :--- | :--- | :--- | :--- |
 | **Language** | **TypeScript** (`strict: true`, no `any`) | **Confirmed** | Enforces clean data contracts in `src/types.ts`. |
 | **Styling** | **Tailwind CSS** | **Confirmed** | Direct utility classes with a unified light-mode palette. |
-| **UI Framework** | **React 18+ (via Vite)** | `[TO CONFIRM WITH TEAM]` | Fast local dev server and clean component composition. |
-| **Client Routing** | **React Router v6+** | `[TO CONFIRM WITH TEAM]` | Minimal 4-route setup: `/`, `/order`, `/track`, `/faqs`. |
-| **Icons** | `lucide-react` | `[TO CONFIRM WITH TEAM]` | Lightweight, consistent icons for stepper, alerts, and trust cards. |
+| **UI Framework** | **React 18+ (via Vite)** | **Confirmed** | Fast local dev server and clean component composition. |
+| **Client Routing** | **React Router v6+** (`react-router-dom`) | **Confirmed** | Minimal 4-route setup: `/`, `/order`, `/track`, `/faqs`. |
+| **Icons** | `lucide-react` | **Confirmed** | Lightweight, consistent icons for stepper, alerts, and trust cards. |
 | **State & Validation** | React Context (`useState`) + plain TypeScript validators | **Confirmed** | Zero external form/state libraries; fast to author and debug. |
 
 ### 1.2 Tailwind CSS Design Token Conventions
 To directly resolve Problem #9 (*Inconsistent visual design / alternating light & dark themes*), enforce one unified light-mode system across all screens:
-- **Typography:** One primary sans-serif font family (`Inter` or `Plus Jakarta Sans` `[TO CONFIRM WITH TEAM]`).
+- **Typography:** One primary sans-serif font family (`Inter`, confirmed).
 - **Surface Hierarchy:** `bg-slate-50` page canvas, `bg-white` cards, `border-slate-200` borders. No alternating dark-mode sections.
-- **Brand & Action Colors:** High-contrast primary brand accent (e.g., PSA-inspired deep blue `blue-700`/`blue-800` `[TO CONFIRM WITH TEAM]`, WCAG AA ≥ 4.5:1 on white) for primary CTAs, active stepper states, and links.
+- **Brand & Action Colors:** High-contrast PSA-inspired deep blue (`blue-700`/`blue-800`, WCAG AA ≥ 4.5:1 on white, confirmed) for primary CTAs, active stepper states, and links.
 - **Semantic Status Colors:**
   - *Error:* `red-600` text/asterisk, `red-50` alert fill, `red-300` border.
   - *Success / Verified:* `emerald-700` text, `emerald-50` fill.
@@ -85,7 +85,7 @@ PSAHelpline/
 ## 3. State Management & Data Contracts
 
 ### 3.1 Client-Side State & Persistence
-- **Active Wizard Draft (In-Memory Only):** Held inside `OrderContext` via `useState<OrderDraft>` with a simple `updateOrder(patch)` helper and `resetOrder()`. Staying in memory ensures clean resets between sequential usability test tasks (`T1` → `T2` → `T3`).
+- **Active Wizard Draft (In-Memory Only):** Held inside `OrderContext` via `useState<OrderDraft>` with a simple `updateOrder(patch)` helper and `resetOrder()`. Call `resetOrder()` on `/order` mount (before applying any `?doc=` pre-selection), on `Save and Exit`, and immediately after saving a `SubmittedOrder` (holding `submittedOrder` in `OrderFlowPage` local state to render `step 9`) so sequential usability tasks (`T1` → `T2` → `T3`) always start clean.
 - **Submitted Orders (`localStorage` key: `psa_submitted_orders_v1`):** On simulated payment completion, the order is appended to `localStorage` via a ~10-line helper inside `OrderContext.tsx`. `TrackOrderPage` checks `localStorage` submitted orders first, then falls back to `SEED_ORDERS` in `src/mockData.ts`.
 - **Inline Simulations:** Compute `totalAmount = unitPrice * copies` inline (3 lines) and use a direct `setTimeout(..., 600)` inside the Identity Verification and Payment submit handlers for loading feedback.
 
@@ -205,8 +205,8 @@ export interface SubmittedOrder {
 
 | Path | Component | Purpose |
 | :--- | :--- | :--- |
-| `/` | `HomePage` | Redesigned landing page (8 wireframe sections + `#documents`, `#receiving`, `#before-you-start`, `#need-help` anchors + `DocumentModal`) |
-| `/order` | `OrderFlowPage` | Single-route step wizard (`step: 0..8`) + inline Confirmation screen (`step === 9`) |
+| `/` | `HomePage` | Redesigned landing page (8 wireframe sections + `#documents`, `#receiving`, `#before-you-start`, `#need-help` anchors with `location.hash` scroll support + `DocumentModal`) |
+| `/order` | `OrderFlowPage` | Single-route step wizard (`step: 0..8`, supports `?doc=<certificateType>`) + inline Confirmation screen (`step === 9`) |
 | `/track` | `TrackOrderPage` | Order status lookup (supports `?ref=PSA-...` query param + clickable sample IDs) |
 | `/faqs` | `HelpFaqsPage` | Searchable & category-filtered FAQ accordion |
 
@@ -214,8 +214,8 @@ export interface SubmittedOrder {
 - `OrderFlowPage` tracks `step` as a plain number (`0` through `9`):
   - `0`: Document · `1`: Requester · `2`: Receiving · `3`: Details · `4`: Contact · `5`: Delivery · `6`: Identity Verification (Demo) · `7`: Review · `8`: Payment · `9`: Confirmation.
 - **Stepper Mapping:** Steps `4`, `5`, and `6` highlight the `Delivery & Verification` stage in the 7-stage `Stepper` component.
-- **Back & `[Edit]`:** `← Back` decrements `step` without losing inputs. Clicking `[Edit]` on `Review` (`step === 7`) sets `step` to the target index (`0`, `3`, `4`, or `5`) while keeping all other fields intact; users can step forward or click `Return to Review` directly.
-- **`Save and Exit`:** Prompts a simple confirmation (`window.confirm` or inline confirm) and navigates back to `/`.
+- **Back & `[Edit]`:** `← Back` decrements `step` without losing inputs. Clicking `[Edit]` on `Review` (`step === 7`) sets `step` to `0 (Document)`, `2 (Receiving)`, `3 (Details)`, `4 (Contact)`, or `5 (Delivery)` while keeping all other fields intact; users can step forward or click `Return to Review` directly.
+- **`Save and Exit`:** Prompts a simple confirmation (`window.confirm` or inline confirm), calls `resetOrder()`, and navigates back to `/`.
 
 ### 4.3 Per-Step Validation Rules
 - Validate **on `Continue` click** using a plain function returning `Record<string, string>` (field key → error message).
@@ -244,8 +244,7 @@ For any matched `SubmittedOrder`, render each stage using simple index compariso
 Follow these phases in strict order and verify each gate before advancing:
 
 - **Day 1 (Phase 1) — Scaffold, Data Contracts & Homepage**
-  - Confirm pending `[TO CONFIRM WITH TEAM]` items (React + Vite, font, primary accent color, unit prices).
-  - Scaffold Vite + React + TypeScript + Tailwind CSS and add `original assets/` to `.gitignore`.
+  - Scaffold Vite + React + TypeScript + Tailwind CSS (`react-router-dom`, `lucide-react`, `Inter`, `blue-700`/`blue-800` tokens) and add `original assets/` to `.gitignore`.
   - Implement `src/types.ts`, `src/mockData.ts`, `src/components/Layout.tsx`, `src/components/DocumentModal.tsx`, and `src/pages/HomePage.tsx`.
   - *Gate:* `npx tsc --noEmit` passes with 0 errors; Homepage renders all 8 wireframe sections with working anchors and document detail modal.
 - **Day 2 (Phase 2) — Core Ordering Wizard & Confirmation**
@@ -257,7 +256,7 @@ Follow these phases in strict order and verify each gate before advancing:
   - *Gate:* `npm run build` succeeds with 0 TypeScript/lint errors; ready for usability testing and "After" screenshot capture.
 
 ### 5.2 Non-Negotiable AI Rules
-1. **Read Docs First:** Before writing code, read `reference/prd.md` and `reference/architecture.md`.
+1. **Read Docs First:** Before writing code, read `reference/prd.md`, `reference/architecture.md`, and `reference/roadmap.md`.
 2. **One Phase / Vertical Slice at a Time:** Build one phase or cohesive slice per turn; do not introduce extra abstractions, libraries, or pages outside this spec.
 3. **Strict TypeScript Only:** Never use `any`, `@ts-ignore`, or unchecked casts.
 4. **Client-Side Only:** Never add backend servers, real HTTP requests, or external payment/ID SDKs.

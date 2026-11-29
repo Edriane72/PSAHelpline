@@ -18,12 +18,13 @@
 | **Technical Implementation** | **Bea, Edriane Josh M.** · **Plotado, Jan Haji E.** | Vite/TS/Tailwind scaffold, data contracts, Homepage, `/order` wizard, `/track`, `/faqs`, accessibility QA, and production build. |
 | **HCI Documentation & Evaluation** | **Cruz, Joriz Ben Kurt M.** · **Cusipag, Julian Lawrence M.** | Baseline "Before" audit (`original assets/`), ACM HCI paper authoring, heuristic checklist, usability test facilitation (`T1`–`T5`), and "Before vs. After" analysis. |
 
-### Pre-Flight Decisions (`[TO CONFIRM WITH TEAM]` Before Coding)
-Confirm these items before running Phase 1 Slice 1A (defaults in parentheses will be flagged if left unconfirmed):
-- [ ] **Routing & Icons:** Confirm React Router v6+ (`react-router-dom`) and `lucide-react` `[TO CONFIRM WITH TEAM]`.
-- [ ] **Typography:** Confirm primary sans-serif font (`Inter` vs. `Plus Jakarta Sans`) `[TO CONFIRM WITH TEAM]`.
-- [ ] **Primary Brand Accent:** Confirm WCAG AA-compliant primary blue shade (e.g., `blue-700` / `blue-800` on white) `[TO CONFIRM WITH TEAM]`.
-- [ ] **Certificate Unit Fees:** Cross-check exact unit prices against `original assets/` (e.g., ₱365 Birth/Marriage/Death home delivery, ₱420 CENOMAR/CENODEATH, ₱300 Branch Pickup) `[TO CONFIRM WITH TEAM]`.
+### Pre-Flight Decisions (Confirmed)
+All pre-flight stack, visual, and pricing decisions are locked for implementation:
+- [x] **UI Framework:** React 18+ (via Vite) + TypeScript (`strict: true`) + Tailwind CSS.
+- [x] **Routing & Icons:** `react-router-dom` (v6+) and `lucide-react`.
+- [x] **Typography:** `Inter` sans-serif across all screens.
+- [x] **Primary Brand Accent:** Deep blue (`blue-700` / `blue-800`, WCAG AA ≥ 4.5:1 on white).
+- [x] **Certificate Unit Fees:** Birth / Marriage / Death (`₱365.00` Home Delivery, E-Certificate, or International base + self-arranged courier; `₱300.00` Branch Pickup); CENOMAR / CENODEATH (`₱420.00` Home Delivery, E-Certificate, or International base + self-arranged courier; `₱355.00` Branch Pickup).
 
 ---
 
@@ -37,7 +38,7 @@ Confirm these items before running Phase 1 Slice 1A (defaults in parentheses wil
 - [ ] Configure `.gitignore` to exclude `original assets/`, `node_modules/`, and `dist/`.
 - [ ] Configure `tsconfig.json` (`strict: true`, `include: ["src"]`) so `original assets/` and `reference/` are excluded from compilation.
 - [ ] Configure `src/index.css` with unified light-mode base styles (`bg-slate-50`, single font family, visible `focus-visible` outlines).
-- [ ] Wire 4 routes in `src/App.tsx` (`/`, `/order`, `/track`, `/faqs`) with placeholder pages and `OrderProvider` shell.
+- [ ] Wire 4 routes in `src/App.tsx` (`/`, `/order`, `/track`, `/faqs`) with placeholder pages (`OrderProvider` is added in Slice 2A).
 
 ### Slice 1B — Data Contracts & Mock Data
 - **Depends on:** Slice 1A.
@@ -53,10 +54,10 @@ Confirm these items before running Phase 1 Slice 1A (defaults in parentheses wil
 - **Depends on:** Slice 1B.
 - [ ] Build `src/components/Layout.tsx`: persistent global Header (`PSAHelpline.ph`, nav links `Services`, `Fees & Delivery`, `Requirements`, `Help & FAQs`, `Track Application`, high-contrast `Start a Request` CTA) + consistent Footer + centered desktop-first container (`max-w-5xl`).
 - [ ] Build `src/components/DocumentModal.tsx`: accessible modal showing eligibility, valid IDs, fee, and processing time when clicking `View Details →` on any document card.
-- [ ] Build `src/pages/HomePage.tsx` implementing all 8 wireframe sections with anchor IDs:
+- [ ] Build `src/pages/HomePage.tsx` implementing all 8 wireframe sections with anchor IDs and a ~5-line `useEffect` on `location.hash` so header anchor links (`/#documents`, `/#receiving`, `/#before-you-start`, `/#need-help`) scroll cleanly when navigated from `/track` or `/faqs`:
   1. Hero (*"Request a PSA certificate online"* covering all 5 docs + `Start a new request` & `Track an application`).
   2. *Before You Start* (`#before-you-start`: 18+ & authorized, starting fee, typical processing time).
-  3. *Choose a Document* (`#documents`: 5 cards with `View Details →` modal + direct `Request this document` shortcut).
+  3. *Choose a Document* (`#documents`: 5 cards with `View Details →` modal + direct `Request this document` link to `/order?doc=<certificateType>`).
   4. *Receiving Options* (`#receiving`: 4-row comparison table with explicit International self-arranged courier disclosure).
   5. *How It Works* (4-step overview + upfront common PSA delay notice).
   6. *Authorized & Secure* (Pilipinas Teleserv PSA authorization + privacy protection — zero fake testimonials).
@@ -76,7 +77,7 @@ Confirm these items before running Phase 1 Slice 1A (defaults in parentheses wil
 
 ### Slice 2A — State Context & Reusable Wizard Primitives
 - **Depends on:** Phase 1 Gate.
-- [ ] Build `src/context/OrderContext.tsx`:
+- [ ] Build `src/context/OrderContext.tsx` and wrap `<App />` with `OrderProvider`:
   - In-memory `OrderDraft` via `useState` + `updateOrder(patch)` + `resetOrder()` (no draft `localStorage` persistence so tasks `T1`–`T5` always start fresh).
   - ~10-line `localStorage` helper under key `psa_submitted_orders_v1` (`saveSubmittedOrder`, `getSubmittedOrders`).
 - [ ] Build `src/components/Stepper.tsx`: 7-stage horizontal progress indicator (`Document` → `Requester` → `Receiving` → `Details` → `Delivery & Verification` → `Review` → `Payment`) with `Step X of 7` readout and completed/active/upcoming states.
@@ -84,8 +85,8 @@ Confirm these items before running Phase 1 Slice 1A (defaults in parentheses wil
 
 ### Slice 2B — Selection Steps (`step: 0..2`)
 - **Depends on:** Slice 2A.
-- [ ] Build `OrderFlowPage.tsx` shell with focused Wizard Header (`PSAHelpline.ph` + `Save and Exit` confirmation back to `/`), `Stepper`, `← Back` / `Continue` footer, and plain `step` index state (`0..9`).
-- [ ] **Step 0 — Document Selection:** 5 certificate radio cards with descriptions & starting fees; optional pre-selection if entered from Homepage card.
+- [ ] Build `OrderFlowPage.tsx` shell with focused Wizard Header (`PSAHelpline.ph` + `Save and Exit` confirmation calling `resetOrder()` and navigating to `/`), `Stepper`, `← Back` / `Continue` footer, and plain `step` index state (`0..9`).
+- [ ] **Step 0 — Document Selection:** 5 certificate radio cards with descriptions & starting fees; on `/order` mount, call `resetOrder()` and apply `?doc=<certificateType>` pre-selection if present.
 - [ ] **Step 1 — Requester & Eligibility:** 6 relationship options (`Myself`, `My child`, `My mother`, `My father`, `My spouse`, `Someone else`) with inline eligibility banner (blocks invalid combos like Death Certificate for `Myself` and displays 18+/authorization guidance).
 - [ ] **Step 2 — Receiving Option:** 4 fulfillment radio cards (`Home delivery`, `Branch pickup`, `E-certificate`, `International`) showing per-copy pricing and an amber upfront International self-arranged courier callout.
 
@@ -102,9 +103,9 @@ Confirm these items before running Phase 1 Slice 1A (defaults in parentheses wil
 
 ### Slice 2D — Review, Simulated Payment & Confirmation (`step: 7..9`)
 - **Depends on:** Slice 2C.
-- [ ] **Step 7 — Review Your Request:** Summary cards (*Document & Receiving*, *Certificate Details*, *Contact & Delivery*, *Fee Breakdown* computed inline as `unitPrice × copies`) with `[Edit]` links that jump `step` directly to the target step while preserving all other data (plus a `Return to Review` shortcut when editing), and two required agreement checkboxes.
+- [ ] **Step 7 — Review Your Request:** Summary cards (*Document & Receiving*, *Certificate Details*, *Contact & Delivery*, *Fee Breakdown* computed inline as `unitPrice × copies`) with `[Edit]` links jumping directly to `step 0 (Document)`, `step 2 (Receiving)`, `step 3 (Details)`, `step 4 (Contact)`, or `step 5 (Delivery)` while preserving all other data (plus a `Return to Review` shortcut when editing), and two required agreement checkboxes.
 - [ ] **Step 8 — Payment (Simulated):** Displays Amount Due, 6 payment method radios (Card, GCash, Maya, QR PH, Online Banking, OTC 7-Eleven / Palawan), dynamic instructions panel updating per selection, and `Pay ₱XXX.00` button with ~600ms simulated processing spinner.
-- [ ] **Step 9 — Confirmation (Request Received):** Displays checkmark, generated Reference ID (`PSA-2026-XXXXXX`), Estimated Delivery, Payment Method, Email, Mobile No., Amount Paid, persists `SubmittedOrder` (`stageIndex: 0`) to `psa_submitted_orders_v1`, and offers `Track this request` (`/track?ref=...`) and `Return to Home`.
+- [ ] **Step 9 — Confirmation (Request Received):** On payment completion, save `SubmittedOrder` (`stageIndex: 0`) to `psa_submitted_orders_v1`, store it in `OrderFlowPage` local state (`submittedOrder`) to render the receipt, and immediately call `resetOrder()` so subsequent tasks (`T2`, `T3`) start clean. Displays checkmark, generated Reference ID (`PSA-2026-XXXXXX`), Estimated Delivery, Payment Method, Email, Mobile No., Amount Paid, `Track this request` (`/track?ref=...`), and `Return to Home`.
 - [ ] Wire submit-time validation on `Continue` click across all steps returning `Record<string, string>` inline errors.
 
 ### Phase 2 Exit Gate & Docs Handoff
@@ -112,7 +113,7 @@ Confirm these items before running Phase 1 Slice 1A (defaults in parentheses wil
 - [ ] **Usability Walkthrough Gate:**
   - [ ] **T1 (Aldous):** Birth Certificate → Myself → Home Delivery → GCash → Confirmation with generated Reference ID & correct fee.
   - [ ] **T2 (John):** Marriage Certificate → Myself → OTC (7-Eleven / Palawan) instructions clearly displayed → Confirmation.
-  - [ ] **T3 (Lebron):** CENOMAR → International self-arranged courier disclosure clearly visible on Homepage and Step 2/5.
+  - [ ] **T3 (Lebron):** CENOMAR → International self-arranged courier disclosure clearly visible on Homepage, `step 2 (Receiving)`, and `step 5 (Delivery)`.
   - [ ] **T5 (Error Recovery):** Click `[Edit]` from Review (or `← Back`), edit name/address, return to Review with all other inputs intact.
 - [ ] **ACM Paper Handoff (Tech → Docs):** Share running `/order` build with **Cruz** & **Cusipag** to finalize the usability test script, capture "After" wizard/validation/payment screenshots, and dry-run `T1`, `T2`, `T3`, and `T5`.
 
