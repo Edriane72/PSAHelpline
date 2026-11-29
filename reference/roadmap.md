@@ -34,11 +34,11 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 1A — Repo Scaffold & Boundary Isolation
 - **Depends on:** Pre-flight team sign-off.
-- [ ] Initialize Vite + React 18 + TypeScript (`strict: true`) + Tailwind CSS in project root.
-- [ ] Configure `.gitignore` to exclude `original assets/`, `node_modules/`, and `dist/`.
-- [ ] Configure `tsconfig.json` (`strict: true`, `include: ["src"]`) so `original assets/` and `reference/` are excluded from compilation.
-- [ ] Configure `src/index.css` with unified light-mode base styles (`bg-slate-50`, single font family, visible `focus-visible` outlines).
-- [ ] Wire 4 routes in `src/App.tsx` (`/`, `/order`, `/track`, `/faqs`) with placeholder pages (`OrderProvider` is added in Slice 2A).
+- [x] Initialize Vite + React 18 + TypeScript (`strict: true`) + Tailwind CSS in project root.
+- [x] Configure `.gitignore` to exclude `original assets/`, `node_modules/`, and `dist/`.
+- [x] Configure `tsconfig.json` (`strict: true`, `include: ["src"]`) so `original assets/` and `reference/` are excluded from compilation.
+- [x] Configure `src/index.css` with unified light-mode base styles (`bg-slate-50`, single font family, visible `focus-visible` outlines).
+- [x] Wire 4 routes in `src/App.tsx` (`/`, `/order`, `/track`, `/faqs`) with placeholder pages (`OrderProvider` is added in Slice 2A).
 
 ### Slice 1B — Data Contracts & Mock Data
 - **Depends on:** Slice 1A.
