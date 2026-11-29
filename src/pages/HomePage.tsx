@@ -44,7 +44,7 @@ const PROCESS_STEPS = [
 ];
 
 export default function HomePage() {
-  const { hash } = useLocation();
+  const { hash, key } = useLocation();
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateOption | null>(null);
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
@@ -55,7 +55,7 @@ export default function HomePage() {
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }, [hash]);
+  }, [hash, key]);
 
   const previewFaqs = FAQ_ITEMS.slice(0, 5);
 
