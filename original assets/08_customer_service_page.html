@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<!-- saved from url=(0036)https://self-service.psahelpline.ph/ -->
+<html lang="en" class="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="title" content="Manage Your PSA Online Order: Self-Service Portal">
+<meta name="description" content="Check status and manage your PSA certificate order easily! Use this self-service portal to reschedule delivery or assign an Authorized Person to Receive">
+<title>Manage Your PSA Online Order: Self-Service Portal</title>
+
+<link rel="icon" href="https://self-service.psahelpline.ph/fav/psa-favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="https://self-service.psahelpline.ph/fav/psa-favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://self-service.psahelpline.ph/fav/psa-favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://self-service.psahelpline.ph/fav/psa-apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.bunny.net/">
+<link href="./08_customer_service_page_files/css" rel="stylesheet">
+
+<link rel="preload" as="style" href="./08_customer_service_page_files/app-Be8Vnt2d.css" nonce=""><link rel="modulepreload" as="script" href="./08_customer_service_page_files/app-l0sNRNKZ.js.download" nonce=""><link rel="stylesheet" href="./08_customer_service_page_files/app-Be8Vnt2d.css" nonce="" data-navigate-track="reload"><script type="module" src="./08_customer_service_page_files/app-l0sNRNKZ.js.download" nonce="" data-navigate-track="reload"></script><style nonce="">
+    :root.dark {
+        color-scheme: dark;
+    }
+</style>
+<script nonce="">
+    window.Flux = {
+        applyAppearance (appearance) {
+            let applyDark = () => document.documentElement.classList.add('dark')
+            let applyLight = () => document.documentElement.classList.remove('dark')
+
+            if (appearance === 'system') {
+                let media = window.matchMedia('(prefers-color-scheme: dark)')
+
+                window.localStorage.removeItem('flux.appearance')
+
+                media.matches ? applyDark() : applyLight()
+            } else if (appearance === 'dark') {
+                window.localStorage.setItem('flux.appearance', 'dark')
+
+                applyDark()
+            } else if (appearance === 'light') {
+                window.localStorage.setItem('flux.appearance', 'light')
+
+                applyLight()
+            }
+        }
+    }
+
+    window.Flux.applyAppearance(window.localStorage.getItem('flux.appearance') || 'system')
+</script>
+    <!-- Livewire Styles --><style nonce="" data-livewire-style="">[wire\:loading][wire\:loading], [wire\:loading\.delay][wire\:loading\.delay], [wire\:loading\.inline-block][wire\:loading\.inline-block], [wire\:loading\.inline][wire\:loading\.inline], [wire\:loading\.block][wire\:loading\.block], [wire\:loading\.flex][wire\:loading\.flex], [wire\:loading\.table][wire\:loading\.table], [wire\:loading\.grid][wire\:loading\.grid], [wire\:loading\.inline-flex][wire\:loading\.inline-flex] {display: none;}[wire\:loading\.delay\.none][wire\:loading\.delay\.none], [wire\:loading\.delay\.shortest][wire\:loading\.delay\.shortest], [wire\:loading\.delay\.shorter][wire\:loading\.delay\.shorter], [wire\:loading\.delay\.short][wire\:loading\.delay\.short], [wire\:loading\.delay\.default][wire\:loading\.delay\.default], [wire\:loading\.delay\.long][wire\:loading\.delay\.long], [wire\:loading\.delay\.longer][wire\:loading\.delay\.longer], [wire\:loading\.delay\.longest][wire\:loading\.delay\.longest] {display: none;}[wire\:offline][wire\:offline] {display: none;}[wire\:dirty]:not(textarea):not(input):not(select) {display: none;}:root {--livewire-progress-bar-color: #2299dd;}[x-cloak="x-cloak"],[x-cloak=""] {display: none !important;}[wire\:cloak="wire:cloak"],[wire\:cloak=""] {display: none !important;}dialog#livewire-error::backdrop {background-color: rgba(0, 0, 0, .6);}</style>
+<style>/* Make clicks pass-through */
+
+    #nprogress {
+      pointer-events: none;
+
+      /* NProgress fades out by setting opacity here, which creates a stacking context... */
+      position: relative;
+      z-index: 1031;
+    }
+
+    #nprogress .bar {
+      background: var(--livewire-progress-bar-color, #29d);
+
+      position: fixed;
+      z-index: 1031;
+      top: 0;
+      left: 0;
+
+      width: 100%;
+      height: 2px;
+    }
+
+    /* Fancy blur effect */
+    #nprogress .peg {
+      display: block;
+      position: absolute;
+      right: 0px;
+      width: 100px;
+      height: 100%;
+      box-shadow: 0 0 10px var(--livewire-progress-bar-color, #29d), 0 0 5px var(--livewire-progress-bar-color, #29d);
+      opacity: 1.0;
+
+      -webkit-transform: rotate(3deg) translate(0px, -4px);
+          -ms-transform: rotate(3deg) translate(0px, -4px);
+              transform: rotate(3deg) translate(0px, -4px);
+    }
+
+    /* Remove these to get rid of the spinner */
+    #nprogress .spinner {
+      display: block;
+      position: fixed;
+      z-index: 1031;
+      top: 15px;
+      right: 15px;
+    }
+
+    #nprogress .spinner-icon {
+      width: 18px;
+      height: 18px;
+      box-sizing: border-box;
+
+      border: solid 2px transparent;
+      border-top-color: var(--livewire-progress-bar-color, #29d);
+      border-left-color: var(--livewire-progress-bar-color, #29d);
+      border-radius: 50%;
+
+      -webkit-animation: nprogress-spinner 400ms linear infinite;
+              animation: nprogress-spinner 400ms linear infinite;
+    }
+
+    .nprogress-custom-parent {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .nprogress-custom-parent #nprogress .spinner,
+    .nprogress-custom-parent #nprogress .bar {
+      position: absolute;
+    }
+
+    @-webkit-keyframes nprogress-spinner {
+      0%   { -webkit-transform: rotate(0deg); }
+      100% { -webkit-transform: rotate(360deg); }
+    }
+    @keyframes nprogress-spinner {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    </style><style>:root .inset-x-0[x-data="adblockBanner()"], :root #hero a[download="Unicore.zip"], :root body > div[data-captcha-enable="true"] > div.cleanslate[id^="google-captcha-"] > div.captcha-box, :root html > #__cf_challenge_host__, :root html[data-scrapbook-source][data-scrapbook-create][data-scrapbook-title] > body.no-js > div.main-wrapper[role="main"] > div.main-content, :root html > body.body > div.container > div.content > form > table.optoutForm, :root html > body > div.container > form#unsubscribe-form[onsubmit="submitUnsubscribeForm(event)"], :root html[lang] > body:not([class]):not([id]):not([style]) > div.background-container > div.container > div.captcha-box, :root #plcontent > #bw-cf-root, :root body[data-m][style] > footer ~ #plcontent > #plgate, :root div.grid[aria-hidden="true"]:not([id]):not([style]) + main:not([class]):not([id]):not([style]) ~ div[style="position: fixed; inset: 0px; z-index: 2147483647;"]:not([class]):not([id]), :root html[data-page="macos-download"] > body[data-platform="macos"] > .app_wrap, :root body > .main-wrapper > .main-content > .intro > .checkbox-window, :root html > .cfmd-shadow-host, :root .wp-singular > iframe[srcdoc][allowfullscreen][allow*="clipboard-write"][style*="2147483647"], :root html > #nc-cover:not(body), :root body > .cf-root, :root .cjs-container > #checkbox-window, :root .wp-singular > div[data-sm][style*="2147483647"] > iframe[style*="100%"][allow*="clipboard-write"], :root #ipBar + .main, :root #mainBtn[onclick="startVerify()"], :root #turnstile[onclick="handleClick()"], :root body > .page > .verify-row, :root body > .page > #mainVerifyRow, :root body.wp-singular > div[id$="-overlay"] > div[id$="-container"] > div[class*="-container"] > div[id$="-checkbox-window"], :root html[lang] > body.ishome > div.adult + main.main, :root .flex a[href^="https://s.smartfloralab.com/"], :root div[data-ad-slot-name], :root .post-template-default a[href^="https://go."][href*="/smartpop/"], :root .container a[title="AI Jerk OFF"][href][target="_blank"], :root body > #mdl-register.modal.anm-e.regnow, :root .flex a[href^="http://adpostup.com/"], :root #app-root ~ a[href][target="_blank"][style="position: fixed;top: 0;left: 0;width: 100%;height: 100%;display: block;z-index: 9999999;cursor: auto"], :root #wrapper ~ a[href][target="_blank"][style="position: fixed;top: 0;left: 0;width: 100%;height: 100%;display: block;z-index: 9999999;cursor: auto"], :root .header ~ div[style^="position:fixed;inset:0;z-index:2147483647;background:black;opacity:0.01;height:"], :root #app a[href^="https://t.nettrck.store/"], :root img[width="728"][height="90"], :root button.btn[data-openuri*="/4/"], :root #adbtm[onclick="badr();"], :root a[href^="https://www.polybuzz.ai/"] img.responsive-image, :root .kln > a[href^="https://www.polybuzz.ai/"], :root html[lang][style^="--main-bg-color"] > body:not([class]):not([id]) > div#container[style="visibility: visible;"] > div#banner[style="opacity:0"] ~ main:not([class]):not([id]) > div#message, :root #donate > a[href][style][onclick="thank_you()"][target="_blank"][rel="nofollow"], :root .container a[href^="https://insensitiveshoweraudible.com/"], :root .jwplayer ~ div[style="position:absolute;top:0;left:0;width: 100%;height: 100%;z-index:2147483647"], :root div[style^="position: fixed; inset: 0px; z-index: 2147483647; background: black; opacity: 0.01"], :root .skel-layers-fixed a[href*=".com/smartpop/"], :root [style^="position: fixed; inset: 0px; z-index: 2147483647; background-color: transparent; pointer-events: auto; cursor: auto; margin: 0px; padding: 0px; display: block;"], :root body.glue-body > #cf-modal-overlay, :root .ads-iframe:not([style="position: absolute; left: -10px; top: -10px;"]), :root .ad-content:not(:empty), :root div[style="position: fixed; display: block; width: 100%; height: 100%; inset: 0px; background-color: rgba(0, 0, 0, 0); z-index: 300000;"], :root #weatherad:not(:empty), :root #topbannerad:not(:empty), :root #topBannerAd:not(:empty), :root #ad_img:not(:empty), :root #adContext:not(:empty), :root .ad-300x250:not(.ads), :root [data-ad-width]:not([style$="left: -10000px !important; top: -1000px !important;"]):not(.adsbygoogle), :root .adunit:not(.text-ad), :root .adslot_1:not(.text-ad), :root #ads-footer:not([style^="position: absolute; left: -5000px"]), :root a.tdn[href^="https://landing.brazzersnetwork.com/"], :root #ads-1:not([style^="position: absolute; left: -5000px"]), :root #adframe:not(frameset):not([style^="position: absolute; left: -5000px"]), :root #ad_slot:not([style^="position: absolute; left: -5000px"]), :root #ad_big:not([style^="position: absolute; left: -5000px"]), :root #ad_area:not([style^="position: absolute; left: -5000px"]), :root #ad_300:not([style^="position: absolute; left: -5000px"]), :root a[dontfo=""][style$="position: absolute; z-index: 2147483647;"], :root [href^="https://join.enjoyx.com/track/"], :root a[href*=".click/?z="][href*="&n"], :root [href^="//taghaugh.com/"], :root div[class$="player-promo-col"], :root [href^="https://www.safestcontentgate.com/"], :root [href^="//cadsecs.com/"], :root [href^="//mellowads.com/"], :root .cjs-container > #verify-window, :root [href^="https://fireads.online/"], :root html[lang="vi"] .sspp-area, :root html[lang="tr"] > body.has-footer-ad.has-pageskin-desktop a.pageskin-desktop-wrapper, :root html[lang="tr"] #aa-wp .container-ads-adjustment, :root body > a.visible[id][href][target="_blank"], :root body > div[style="position: fixed; inset: 0px; z-index: 2147483647; background: transparent; cursor: pointer;"], :root #videojs ~ div[style="position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 2147483646;"], :root html > #bw-rc-host, :root .close-btn4[onclick="closeAd4()"], :root .close-btn3[onclick="closeAd3()"], :root .close-btn[onclick="closeAd()"], :root #go-to-top + div[id][class], :root .bb ~ main#container .containerAds, :root #midadd:not(:empty), :root #adzerk:not(:empty), :root #advert-header:not(:empty), :root div.card > div#cbRow.checkbox-row[onclick="startVerify()"], :root #tongkatlol ~ script[src^="/shrinke/js/"] ~ .main-content-box > div[style="width:100%;height:110px"], :root body > div[style$="z-index: 2147483647; top: 0px; left: 0px; position: fixed; display: block;"], :root html > body > div.container.m-p > #checkbox-window.checkbox-window, :root .container a[href^="https://seduced.com"][href*="ref="], :root #kt_player .fp-brand, :root a[id][href="https://toolkitspro.com"][rel^="noopener noreferrer"], :root #kt_player #ads_iframe, :root .header-container a[href^="https://candyai.gg/"], :root [src^="//dombnrs.com/"], :root #kt_player ~ #sp-player, :root [href^="https://klsdee.com/"], :root [href^="//producebreed.com/"], :root #modern-player-root ~ div[id^="custom-invisible-overlay-"][class^="custom-popup-overlay-"], :root [href="//xxxrevpushclcdu.com/app.webp"], :root [href^="https://adult.xyz/"], :root .code-block a[href^="https://ewxerd.site/"], :root [href^="https://popcash.net/"], :root a[href^="http://www.poweredbyliquidfire.mobi/"], :root [href^="https://t.mobtyb.com/"], :root [data-lnguri*="vipbox"], :root .reklama:not(.ads), :root a[href^="https://syndication.exdynsrv.com/splash.php"], :root [href*="/afu.php"], :root span[id^="ezoic-pub-ad-placeholder-"], :root ins.adsbygoogle[data-ad-slot], :root ins.adsbygoogle[data-ad-client], :root img[src^="https://s-img.adskeeper.com/"], :root #download a[download="Unicore.zip"], :root guj-ad, :root body[data-clipboard-code] > .main-wrapper, :root gpt-ad, :root div#spot-holder.spot-holder[style="display: block;"], :root div[ow-ad-unit-wrapper], :root div[id^="zergnet-widget"], :root html[lang] > body:not([class]):not([id]):not([style]) > div.container > div.recaptcha-box, :root div[id^="vuukle-ad-"], :root div[id^="taboola-stream-"], :root div[id^="sticky_ad_"], :root div[id^="st"][style^="z-index: 999999999;"], :root div[id^="rc-widget-"], :root html > body > div.content > dl > dd.dd1 > div.min_sider > form#form1[action="unsubscribe.php"], :root div[id^="mrec-leaderboard-"], :root div[id^="gpt_ad_"], :root div[id^="ezoic-pub-ad-"], :root .code-block a[target="_blank"][href^="https://"][href*=".com/"][href*="?key="], :root div[id^="dfp-ad-"], :root div[id^="crt-"][style], :root div[id^="adspot-"], :root a[onclick="openAuc();"], :root ps-connatix-module, :root div[id^="ad_position_"], :root [data-ad-module]:not([style$="left: -10000px !important; top: -1000px !important;"]):not(.adsbygoogle), :root a[id][href="https://chpadblock.com/"][rel^="noopener noreferrer"], :root div[id^="ad-div-"], :root div[id*="ScriptRoot"], :root div[id*="MarketGid"], :root #banner468:not([style^="position: absolute; left: -5000px"]), :root div[data-id-advertdfpconf], :root div[data-dfp-id], :root div[style="top: 0px; left: 0px; width: 1287px; height: 500px; position: fixed; z-index: 2147483647;"], :root hl-adsense, :root div[data-contentexchange-widget], :root div[data-alias="300x250 Ad 2"], :root div[data-adzone], :root #buy-sell-ads:not(:empty), :root div[data-adunit-path], :root div[data-adname], :root div[data-ad-targeting], :root div[data-ad-region], :root div[data-ad-placeholder], :root div[aria-label="Ads"], :root .google-ad:not(.testAd), :root display-ads, :root #ad_space:not([style^="position: absolute; left: -5000px"]), :root display-ad-component, :root atf-ad-slot, :root aside[id^="adrotate_widgets-"], :root div[style^="position:fixed;inset:0px;z-index:2147483647;background:black;opacity:0.01"], :root aside[aria-label="retailmedia.complimentarySponsored"], :root html[lang] > body#body > * > div.cvh.BlockClicksActivityBusy, :root amp-fx-flying-carpet, :root amp-embed[type="taboola"], :root html > #nochain-demo-frame:not(body), :root html[lang="tr"] #aa-wp .rnd-ads-adjustment, :root amp-connatix-player, :root div[id^="google_dfp_"], :root ad-slot, :root a[href^="https://www.purevpn.com/"][href*="&utm_source=aff-"], :root a[href^="https://www.onlineusershielder.com/"], :root html[lang="tr"] > body.has-footer-ad.has-pageskin-desktop a.pageskin-click-right, :root a[href^="https://financeads.net/tc.php?"], :root a[href^="https://www.mrskin.com/tour"], :root a[href^="https://www.infowarsstore.com/"] > img, :root a[href^="https://www.highperformancecpmgate.com/"], :root amp-ad, :root a[href^="https://www.highcpmrevenuenetwork.com/"], :root a[href^="https://www.get-express-vpn.com/offer/"], :root a[href^="https://lnkxt.bannerator.com/"], :root a[href^="https://www.geekbuying.com/dynamic-ads/"], :root #cmdTextDisplay ~ *, :root [href^="https://groorsoa.net/"], :root a[href*=".sadbaguette.com/"], :root a[href^="https://www.financeads.net/tc.php?"], :root a[href^="https://www.effectiveratecpm.com/"], :root [href^="https://www.herbanomic.com/"] > img, :root a[href^="https://www.dql2clk.com/"], :root [data-template-type="nativead"], :root a[href^="https://www.adultempire.com/"][href*="?partner_id="], :root a[href^="https://www.nutaku.net/signup/landing/"], :root a[href^="https://www.dating-finder.com/signup/?ai_d="], :root a[href^="https://wolf-327b.com/"], :root body > .content-wrapper > .cf-wrap, :root [data-ad-manager-id]:not([style$="left: -10000px !important; top: -1000px !important;"]):not(.adsbygoogle), :root a[href^="https://voluum.prom-xcams.com/"], :root a[href^="https://twinrdsyte.com/"], :root .category-ads:not(html):not(body):not(.post), :root a[href^="https://twinrdsrv.com/"], :root [href="https://snvhost.com/"], :root a[href^="https://trk.nfl-online-streams.club/"], :root a[href^="https://tracking.avapartner.com/"], :root a[href^="https://track.wg-aff.com"], :root a[href^="https://track.ultravpn.com/"], :root a[href^="https://track.afcpatrk.com/"], :root [href="https://t.me/Russia_Vs_Ukraine_War3"], :root a[href^="https://track.adform.net/"], :root a[href^="https://torguard.net/aff.php"] > img, :root .menu-item a[href^="https://go.rmhfrtnd.com"], :root [data-identity="adhesive-ad"], :root a[href^="https://tc.tradetracker.net/"] > img, :root a[href^="https://tatrck.com/"], :root [href^="https://zstacklife.com/"] img, :root a[href^="https://click.candyoffers.com/"], :root a[href^="https://t.aslnk.link/"], :root .container a[href^="https://go.mavrtracktor.com/"], :root a[onmousedown^="this.href='https://paid.outbrain.com/network/redir?"], :root a[href^="https://t.ajump1.com/"], :root a[href^="https://t.adating.link/"], :root a[href^="https://go.trackitalltheway.com/"], :root [href^="https://track.fiverr.com/visit/"] > img, :root a[href^="https://syndication.exoclick.com/"], :root a[href^="https://syndication.dynsrvtbg.com/"], :root div[data-alias="300x250 Ad 1"], :root a[href^="https://syndicate.contentsserved.com/"], :root a[href^="https://svb-analytics.trackerrr.com/"], :root a[onmousedown^="this.href='https://paid.outbrain.com/network/redir?"] + .ob_source, :root a[href^="http://www.iyalc.com/"], :root a[href^="https://claring-loccelkin.com/"], :root a[href^="https://stardomcoit.com/"], :root a[href^="https://track.aftrk5.com/"], :root a[href^="https://slkmis.com/"], :root a[href^="https://myclick-2.com/"], :root a[href^="https://sexynearme.com/"], :root a[href^="https://s.zlinkt.com/"], :root a[href^="https://s.zlinkr.com/"], :root bottomadblock, :root a[href^="https://s.zlinkd.com/"], :root a[href^="https://ad.doubleclick.net/"], :root a[href^="https://static.fleshlight.com/images/banners/"], :root a[href^="https://s.zlink7.com/"], :root a[href^="https://s.ma3ion.com/"], :root a[href^="https://www.privateinternetaccess.com/"] > img, :root a[href^="https://s.gentlefieldpattern.com/"], :root a[href^="https://s.eunow4u.com/"], :root a[href^="https://random-affiliate.atimaze.com/"], :root #downloadAd:not(:empty), :root #kt_player > div[style$="display: block;"][style*="inset: 0px;"], :root a[href^="https://quotationfirearmrevision.com/"], :root a[href^="https://pubads.g.doubleclick.net/"], :root a[href^="https://prf.hn/click/"][href*="/camref:"] > img, :root a[href^="https://www.dating-finder.com/?ai_d="], :root a[href^="https://serve.awmdelivery.com/"], :root a[href^="https://prf.hn/click/"][href*="/adref:"] > img, :root .page-layout a[href^="https://hashcounts.com/"], :root app-ad, :root [href^="https://ap.octopuspop.com/click/"] > img, :root a[href^="https://postback1win.com/"], :root html[lang] > body#body > * > div.cv-xwrapper > div.cvc > div.cv-inner, :root [href^="https://go.mavrtracktor.com/"], :root a[href^="https://a.adtng.com/"], :root a[href^="https://playnano.online/offerwalls/?ref="], :root a[href^="https://mmwebhandler.aff-online.com/"], :root a[href^="https://www.bet365.com/"][href*="affiliate="], :root a[href^="https://pb-track.com/"], :root a[href^="https://pb-front.com/"], :root a[href^="https://paid.outbrain.com/network/redir?"], :root a[href^="https://streamate.com/landing/click/"], :root div[class^="Adstyled__AdWrapper-"], :root a[href^="https://osfultrbriolenai.info/"], :root a[href^="https://upsups.click/"], :root .ad-placeholder:not(#detect, #detect_ad_empire, #filter_ads_by_classname, .adsbox), :root a[href^="https://ndt5.net/"], :root a[href^="https://natour.naughtyamerica.com/track/"], :root a.poly-title[href^="https://www.polybuzz.ai/"], :root a[href^="https://mediaserver.entainpartners.com/renderBanner.do?"], :root [data-ad-name], :root a[href^="https://loboclick.com/"], :root a[href^="https://lead1.pl/"], :root .cta-button[onclick="openUpdateModal()"], :root a[href^="https://landing.brazzersnetwork.com/"], :root a[href^="https://join.bannedsextapes.com/track/"], :root [href^="https://exi8ef83z9.com/"], :root a[href^="https://jaxofuna.com/"], :root a[href^="https://italarizege.xyz/"], :root .category-ad:not(html):not(body):not(.post), :root a[href^="https://s.happyleafmotion.com/"], :root a[href^="https://identicaldrench.com/"], :root #adsquare:not([style^="position: absolute; left: -5000px"]), :root a[href^="https://golinks.work/"], :root a[href^="https://go.xxxjmp.com"], :root [class^="div-gpt-ad"]:not([style^="width: 1px; height: 1px; position: absolute; left: -10000px; top: -"]), :root a[href^="https://zirdough.net/"], :root [class^="tile-picker__CitrusBannerContainer-sc-"], :root a[href^="https://go.xxxiijmp.com"], :root .ad-link:not(.adsbox), :root a[href^="https://go.xtbaffiliates.com/"], :root a[href^="https://go.xlviirdr.com"], :root div[class$="-adlabel"], :root a[href^="https://go.xlviiirdr.com"], :root a[href^="https://go.xlivrdr.com"], :root a[href^="https://ismlks.com/"], :root .flex a[href^="https://tt.culinar9sync.com/"], :root [href^="https://www.mypillow.com/"] > img, :root a[href^="https://go.xlirdr.com"], :root [data-css-class="dfp-inarticle"], :root a[href^="https://go.tmrjmp.com"], :root a[href^="https://go.markets.com/visit/?bta="], :root a[href^="https://billing.purevpn.com/aff.php"] > img, :root a[href^="https://go.hpyrdr.com/"], :root [data-lnguri^="https://s3.amazonaws.com"], :root a[href^="https://lijavaxa.com/"], :root a[href^="https://go.goaserv.com/"], :root a[href^="https://go.etoro.com/"] > img, :root a[href^="https://go.dmzjmp.com"], :root a[href^="https://www.bang.com/?aff="], :root #mgb-container > #mgb, :root a[href^="https://go.admjmp.com"], :root a[href^="https://get.surfshark.net/aff_c?"][href*="&aff_id="] > img, :root a[href^="https://datewhisper.life/"], :root a[href^="https://click.linksynergy.com/fs-bin/"] > img, :root a[href^="https://get-link.xyz/"], :root a[href^="https://www.mrskin.com/account/"], :root a[id][href="https://hamrocsit.com"][rel^="noopener noreferrer"], :root a[href^="https://www.adskeeper.com"], :root #vidcloud-player > #overlay-container, :root a[data-redirect^="https://paid.outbrain.com/network/redir?"], :root [href^="https://clicks.affstrack.com/"] > img, :root a[href^="https://engine.phn.doublepimp.com/"], :root a[href^="https://dl-protect.net/"], :root a[href*=".foxqck.com/"], :root a[href^="https://ctosrd.com/"], :root a[href^="https://clixtrac.com/"], :root a[href^="https://clicks.pipaffiliates.com/"], :root #ad_footer:not([style^="position: absolute; left: -5000px"]), :root app-advertisement, :root a[href^="https://getmatchedlocally.com/"], :root a[href^="https://clickins.slixa.com/"], :root a[href^="https://combodef.com/"], :root a[href^="https://click.hoolig.app/"], :root a[href^="https://track.totalav.com/"], :root a[href^="https://ctrdwm.com/"], :root img[src^="https://images.purevpnaffiliates.com"], :root a[href^="https://porntubemate.com/"], :root a[href^="https://clickadilla.com/"], :root a[href^="https://click.dtiserv2.com/"], :root a[href^="https://www.adxsrve.com/"], :root a[href^="https://click.Ggpickaff.com/"], :root a[href^="https://go.awdeliverynet.com/"], :root a[href^="https://go.xlvirdr.com"], :root a[href^="https://cam4com.go2cloud.org/"], :root a[onclick^="window.location.replace('https://random-affiliate.atimaze.com/"], :root a[href^="https://bongacams2.com/track?"], :root a[href^="https://t.ajrkm1.com/"], :root #main-content a[href^="https://hub.buzzaffiliates.com/"], :root a[href^="https://bongacams10.com/track?"], :root [href*="passtechusa.com"], :root a[href^="https://bngpt.com/"], :root a[href^="//hoodingluster.com/"], :root a[href^="https://black77854.com/"], :root a[href^="https://rixofa.com/"], :root a[href^="https://best-experience-cool.com/"], :root [data-taboola-options], :root a[href^="https://believessway.com/"], :root a[href^="https://Click.ggpickaff.com/"], :root a[href^="https://banners.livepartners.com/"], :root a[href^="http://revolvemockerycopper.com/"], :root a[href^="https://awptjmp.com/"], :root a[href^="https://join.sexworld3d.com/track/"], :root a[href^="https://track.cam4tracking.com/"], :root a[href^="https://aweptjmp.com/"], :root a[href^="https://ausoafab.net/"], :root #tabVideo > .rmedia, :root a[href^="https://aj1070.online/"], :root a[href^="https://ads.planetwin365affiliate.com/"], :root a[href^="https://ads.leovegas.com/"], :root a[href^="https://a.medfoodhome.com/"], :root .nya-slot[style], :root a[href^="https://a.bestcontentweb.top/"], :root a[href^="https://adultfriendfinder.com/go/"], :root a[href^="https://a.bestcontentoperation.top/"], :root a[href^="https://a2.adform.net/"], :root a[href^="https://a.candyai.love/"], :root .banner-img > .pbl, :root [data-m-ad-id], :root a[href^="https://a-ads.com/"], :root [data-testid^="section-AdRowBillboard"], :root .ad-placeholder:not(#filter_ads_by_classname):not(#detect_ad_empire):not(#detect):not(.adsbox), :root broadstreet-zone-container, :root a[href^="https://ak.psaltauw.net/"], :root a[href^="https://1winpb.com/"], :root div[id^="optidigital-adslot"], :root [href^="https://wsup.ai/"], :root a[href^="https://123-stream.org/"], :root a[href^="https://in.rabbtrk.com/"], :root a[href^="http://www.h4trck.com/"], :root [href^="https://a.acebet.com/api/click?"], :root #video_player ~ div[id] div[style^="position:fixed;inset:0px;z-index:"], :root a[href^="http://www.friendlyduck.com/AF_"], :root .btn-primary[onclick="showVerification()"], :root a[href^="http://partners.etoro.com/"], :root [href="https://chaturbate.jjgirls.com/"] > img, :root body div#notificationPopup.notificationPopupBlock, :root a[href^="http://cam4com.go2cloud.org/aff_c?"], :root a[href^="https://ads.betfair.com/redirect.aspx?"], :root #leader_ad:not(:empty), :root amp-ad-custom, :root [href^="http://referrer.website/"], :root a[href^="http://trk.globwo.online/"], :root .home a[href^="https://s.zline0.com/"], :root a[href^="https://prf.hn/click/"][href*="/creativeref:"] > img, :root a[href*="&maxads="], :root a[href^="https://1betandgonow.com/"], :root a[href^="http://www.adultempire.com/unlimited/promo?"][href*="&partner_id="], :root a-ad, :root a[href^="https://offhandpump.com/"], :root a[href^="http://stickingrepute.com/"], :root #slashboxes > .deals-rail, :root [href^="http://mypillow.com/"] > img, :root a[href^="http://bongacams.com/track?"], :root .fp-ui > a[href][target="_blank"][style^="position: absolute; inset: 0px;"], :root a[href^="//startgaming.net/tienda/" i], :root a[href^="https://a.medfoodsafety.com/"], :root a[href^="//go.eabids.com/"], :root a[href^=" https://www.friendlyduck.com/AF_"], :root [data-cl-spot-id], :root a[href*="/jump/next.php?r="], :root a[href^="https://chaturbate.com/in/?"], :root div[style^="z-index: 999999; background-image: url(\"data:image/gif;base64,"][style$="position: absolute;"], :root [href^="https://affiliate.fastcomet.com/"] > img, :root #banner728x90:not([style^="position: absolute; left: -5000px"]), :root div[id^="lazyad-"], :root a[href^="http://com-1.pro/"], :root [href^="https://www.profitablegatecpm.com/"], :root a[href*=".cfm?domain="][href*="&fp="], :root #vstr ~ #overlay, :root [id^="section-ad-banner"], :root a[href^="https://go.bushheel.com/"], :root a[href^="https://ctjdwm.com/"], :root body > div.mw[role="main"] > .mc, :root a[href^="https://camfapr.com/landing/click/"], :root div[data-ad-wrapper], :root .gnt_em_vp_c[data-g-s="vp_dk"], :root [href="//sexcams.plus/"], :root a[href*="/go.php?a_aid="], :root [id^="google_ads_iframe_"], :root [id^="ad_slider"], :root html#html[sti][vic][lang] > body#allbody, :root [href^="https://www.onclickperformance.com/"], :root a[href^="https://www.goldenfrog.com/vyprvpn?offer_id="][href*="&aff_id="], :root a[href^="https://wmctjd.com/"], :root a[href*="//jjgirls.com/sex/Chaturbate"], :root [id^="ad-wrap-"], :root a[href^="http://sarcasmadvisor.com/"], :root .ad-slot:not(.adsbox):not(.adsbygoogle), :root [href^="https://www.restoro.com/"], :root [href^="https://www.targetingpartner.com/"], :root .close-btn2[onclick="closeAd2()"], :root a[href^="https://join.virtuallust3d.com/"], :root .section-subheader > .section-hotel-prices-header, :root [href^="https://www.hostg.xyz/"] > img, :root a[href^="http://adultfriendfinder.com/go/"], :root a[href^="https://fastestvpn.com/lifetime-special-deal?a_aid="], :root a[href^="https://tour.mrskin.com/"], :root a[href^="https://s.zlink3.com/"], :root a[href^="http://sneakyadministration.com/"], :root .wrapper a[rel~="sponsored"][href^="https://"][href*=".com/"][href*="?key="], :root [href^="https://www.brighteonstore.com/products/"] img, :root citrus-ad-wrapper, :root a[href^="https://go.grinsbest.com/"], :root [href^="https://www.avantlink.com/click.php"] img, :root html.canvas > body.wp-singular + div[popover="manual"], :root #app a[href^="https://s.smartfloralab.com/"], :root a[href^="https://t.acam.link/"], :root a[href^="https://go.strpjmp.com/"], :root [href^="https://url.totaladblock.com/"], :root div[id^="ad-position-"], :root a[href^="https://www.toprevenuegate.com/"], :root a[href^="https://bc.game/"], :root a[href^="https://bngprm.com/"], :root [href^="https://shiftnetwork.infusionsoft.com/go/"] > img, :root a[href^="https://trk.softonixs.xyz/"], :root [href^="https://wct.link/click?"], :root [href^="//look.utndln.com/offer"], :root div[data-adunit], :root app-large-ad, :root [href^="https://turtlebids.irauctions.com/"] img, :root a[href^="https://iqbroker.com/"][href*="?aff="], :root .p-post-ad:not(html):not(body), :root #vplayer ~ img[id][onclick], :root [href^="https://rpwmct.com/"], :root a[href^="https://go.cmtaffiliates.com/"], :root [href^="https://mylead.global/stl/"] > img, :root [data-testid="adBanner-wrapper"], :root [href^="https://optimizedelite.com/"] > img, :root body > .main-wrapper > .main-content > .intro > #checkbox-window, :root [data-uri^="https://s3.amazonaws.com"], :root [href^="https://mypatriotsupply.com/"] > img, :root a[href^="https://go.rmishe.com/"], :root [href^="https://ilovemyfreedoms.com/landing-"], :root a[href^="https://go.xxxijmp.com"], :root [href^="https://istlnkcl.com/"], :root a[href^="https://go.nordvpn.net/aff"] > img, :root #tongkatlol ~ script[src^="/shrinke/js/"] ~ .main-content-box + .content-box > div[id][style^="position: fixed; display: block; width: 100%;"], :root .\[\&_\.gdprAdTransparencyCogWheelButton\]\:\!pjra-z-\[5\], :root [href^="http://clicks.totemcash.com/"], :root a[href^="https://ad.zanox.com/ppc/"] > img, :root [class~="mailpoet_form_popup_overlay"], :root a[href^="https://www.brazzersnetwork.com/landing/"], :root a[href^="https://explore-site.com/"], :root .AdBody:not(body), :root [href^="https://glersakr.com/"], :root a[href^="https://tm-offers.gamingadult.com/"], :root [href^="https://charmingdatings.life/"], :root [data-id^="div-gpt-ad"], :root a[href^="https://tracker.loropartners.com/"], :root [href^="https://awbbjmp.com/"], :root .post-template-default a[href^="https://www.ourdreamersai13.com/"], :root [href^="http://www.mypillow.com/"] > img, :root a[href^="https://join.virtualtaboo.com/track/"], :root [id^="ad_sky"], :root [name^="google_ads_iframe"], :root [href^="https://go.xlrdr.com"], :root [href*="uselnk.com/"], :root a[href^="https://s.cant3am.com/"], :root .nav-item[href^="https://candyai.gg/"], :root [data-testid^="taboola-"], :root #teaser3[style^="width: 100%;height:0;text-align: center;display: scroll;position:fixed;"], :root a[href*=".adglare.net/"], :root a[href^="https://track.1234sd123.com/"], :root zeus-ad, :root [data-testid="prism-ad-wrapper"], :root [href^="https://antiagingbed.com/discount/"] > img, :root a[href*=".adsrv.eacdn.com/"], :root #teaser1[style^="width:autopx;"], :root [href^="https://www.cloudways.com/en/?id"], :root #modal[doskip][prclck], :root a[href^="https://helmethomicidal.com/"], :root iframe.lazyloaded[data-src^="https://rcm-fe.amazon-adsystem.com/"], :root [data-shutterstock-state], :root sellwild-widget, :root a[href^="https://bodelen.com/"], :root a[href*=".g2afse.com/"], :root a[href^="https://go.hpyjmp.com"], :root iframe[scrolling="no"][sandbox*="allow-popups allow-modals"][style^="width: 100%; height: 100%; border: none;"], :root [href^="https://mystore.com/"] > img, :root html[lang] > body.startnew > div#sections > section#section_uname, :root span[data-ez-ph-id], :root [href^="https://track.aftrk1.com/"], :root html[lang] > body:not([style]) > div.captchaBody, :root #adheader:not([style^="position: absolute; left: -5000px"]), :root div[id^="adngin-"], :root [data-rc-widget], :root a[href^="https://stellarcashflow.net/trck/"], :root [data-mobile-ad-id], :root [href^="https://join.playboyplus.com/track/"], :root html > #bw-cf-root, :root [href^="https://go.smljmp.com/"], :root a[href^="https://gamingadlt.com/?offer="], :root a[href^="https://go.bbrdbr.com"], :root a[href^="https://fc.lc/ref/"], :root body.user-clicked[style="cursor: auto;"] > #root > .app-container, :root a[href^="https://pb-imc.com/"], :root a[href^="https://www8.smartadserver.com/"], :root topadblock, :root a[href^="//s.zlinkd.com/"], :root a[href^="https://adclick.g.doubleclick.net/"], :root [data-freestar-ad][id], :root body > .cf-page-wrap, :root [data-dynamic-ads], :root [data-desktop-ad-id], :root body > #rcOverlay > #rcCard, :root [data-d-ad-id], :root [href^="https://track.wg-aff.com/click"], :root a[href^="https://go.rmhfrtnd.com"], :root [data-asg-ins], :root [data-block-type="ad"], :root [onclick*="content.ad/"], :root [href^="https://go.rdrjmp.com/"], :root a[href^="https://snowdayonline.xyz/"], :root a[href^="https://join.dreamsexworld.com/"], :root a[href^="http://join.brokestraightboys.com/track/"], :root div[id^="div-ads-"], :root [href^="https://rapidgator.net/article/premium/ref/"], :root a[href^="https://track.aftrk3.com/"], :root [href^="https://join3.bannedsextapes.com"], :root [href^="https://join.girlsoutwest.com/"], :root html > body.hold-transition.theme-primary.bg-img[style^="background-image"][style*="wallpaperaccess.com"][style*="background-repeat"][style*="background-size"], :root AMP-AD, :root [data-ad-cls], :root .ad-box:not(#ad-banner):not(:empty), :root body > .wrapper > .card-box > #step-1, :root [data-ez-name], :root a[style="width:100%;height:100%;z-index:10000000000000000;position:absolute;top:0;left:0;"], :root .ob_container .item-container-obpd, :root #ads_top:not(a), :root a[href^="https://go.mnaspm.com/"], :root a[href^="https://service.bv-aff-trx.com/"], :root .ad_slot:not(.text-ad), :root #st-ami + div[id][class*=" "], :root a[href^="https://6-partner.com/"], :root [class^="s2nPlayer"], :root a[href^="https://traffdaq.com/"], :root [data-testid="ad_testID"], :root [href^="https://ad.admitad.com/"], :root [href^="https://mypillow.com/"] > img, :root [data-testid="commercial-label-taboola"], :root a[href^="http://tc.tradetracker.net/"] > img, :root [class^="amp-ad-"], :root .ad_unit:not(.text-ad, .adsbox), :root [href="https://clickaine.com"], :root #playerOverlay[style="position:absolute; z-index:3"], :root a[href^="https://www.liquidfire.mobi/"], :root .grid > .container > #aside-promotion, :root DFP-AD, :root #hero + div.marquee-wrap + section#games + section#features + #download, :root #ads-banner:not([style^="position: absolute; left: -5000px"]), :root AD-SLOT, :root a[href^="https://www.googleadservices.com/pagead/aclk?"] > img, :root body > .security-container[style="opacity: 1; transform: translateY(0px);"], :root a[href^="https://a.bestcontentfood.top/"], :root #kt_player > a[target="_blank"], :root [href^="https://zone.gotrackier.com/"], :root .ad-area:not(.text-ad), :root a[href^="https://ab.advertiserurl.com/aff/"], :root #adSpecial:not(:empty), :root a[data-oburl^="https://paid.outbrain.com/network/redir?"], :root .sidebar-ad:not(.adsbygoogle), :root a[href^="https://s.zlinkn.com/"], :root a[href^="https://go.xxxvjmp.com/"], :root .ads_container:not(.text-ad), :root [class^="adDisplay-module"], :root a[href^="https://t.ajrkm3.com/"], :root in-page-message[doskip], :root [href^="https://aads.com/campaigns/"], :root a[href^="https://juicyads.in/"], :root #ad_728:not([style^="position: absolute; left: -5000px"]), :root div[id^="apn_native_ad_slot_"], :root .adhesion:not(body), :root body > div.captcha-container > div.captcha-card, :root ad-shield-ads, :root a[href^="https://hot-growngames.life/"], :root .ad_box:not(.text-ad), :root [href^="https://wap4dollar.com/ad/nonadult/serve.php"], :root [href="https://jdrucker.com/gold"] > img, :root .fp-player > div[style="position: absolute; inset: 0px; overflow: hidden; z-index: 160; background: transparent; display: block;"], :root .ad-wrap:not(#google_ads_iframe_checktag), :root a[href^="https://www.friendlyduck.com/AF_"], :root html[lang="tr"] #aa-wp + .fixed-footer .footer-ad-container, :root [href^="https://ad1.adfarm1.adition.com/"], :root #teaser3[style^="width:autopx;"], :root a[href^="https://gml-grp.com/"], :root a[href^="https://activate-game.com/"], :root .ob_dual_right > .ob_ads_header ~ .odb_div, :root a[href^="https://wittered-mainging.com/"], :root div[id][style^="position: fixed; inset: 0px; z-index: 2147483647; background: black"][style*="opacity: 0.01"], :root #teaser3[style="width: 100%;text-align: center;display: scroll;position:fixed;bottom: 0;margin: 0 auto;z-index: 103;"], :root html[lang="tr"] > body.has-footer-ad.has-pageskin-desktop a.pageskin-click-left, :root [data-revive-zoneid], :root a[href^="https://go.skinstrip.net"][href*="?campaignId="], :root figure.movie-detail-banner div[style="position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; z-index: 999; cursor: pointer;"], :root #teaser2[style^="width:autopx;"], :root a[href^="https://losingoldfry.com/"], :root #player div[style$="cursor: pointer; position: absolute; width: 100%; height: 100%; padding: 1rem; z-index: 2147483647;"], :root div[style="position: fixed; inset: 0px; z-index: 2147483647; pointer-events: auto;"], :root .scroll-fixable.rail-right > .deals-rail, :root div[id^="adrotate_widgets-"], :root .Ad-Container:not(.adsbygoogle) { display: none !important; }</style></head>
+    <body class="min-h-screen bg-white dark:bg-zinc-800">
+        <nav x-data="{ isOpen: false, mobileCivilOpen: true, mobileResourcesOpen: true }" class="text-sm bg-white dark:bg-zinc-900 border-b border-gray-100 dark:border-black shadow-gray-100 sticky top-0 z-[999] min-h-[60px]">
+    <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-center xl:flex-row xl:justify-between xl:h-auto py-2">
+            <div class="flex items-center gap-2">
+                <div class="xl:hidden flex items-center">
+                    <button x-on:click="isOpen = !isOpen" type="button" x-bind:class="isOpen ? 'transition-all duration-700':''" class="p-2 -ml-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900" aria-label="Toggle menu">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" x-show="!isOpen">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5"></path>
+    </svg>
+
+
+
+
+
+
+
+
+                        <svg x-show="isOpen" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+
+                    </button>
+                </div>
+                <div class="flex items-center min-w-50">
+                    <a href="https://psa.gov.ph/" target="_blank">
+                        <img src="./08_customer_service_page_files/psa-logo.svg" alt="PSA Logo" class="w-8 md:w-10 rounded-full">
+                    </a>
+                    <a href="https://psahelpline.ph/">
+                        <img src="./08_customer_service_page_files/logo.svg" alt="PSA Logo" class="w-36 lg:w-48">
+                    </a>
+                </div>
+            </div>
+
+            <div class="hidden xl:flex items-center text-sm justify-end space-x-1">
+                <a class="whitespace-nowrap hover:bg-lime-600 text-gray-900 px-4 py-2.5 rounded-lg transition-all hover:text-white hover:shadow-md hover:shadow-lime-500/20 bg-white dark:bg-transparent dark:text-gray-200 !bg-lime-600 !text-white" href="https://order-now.psahelpline.ph/order/choose-type">
+    Order Now
+</a>
+                <a class="whitespace-nowrap hover:bg-lime-600 text-gray-900 px-4 py-2.5 rounded-lg transition-all hover:text-white hover:shadow-md hover:shadow-lime-500/20 bg-white dark:bg-transparent dark:text-gray-200" href="https://self-service.psahelpline.ph/check-status">
+    Check Status
+</a>
+                <a class="whitespace-nowrap hover:bg-lime-600 text-gray-900 px-4 py-2.5 rounded-lg transition-all hover:text-white hover:shadow-md hover:shadow-lime-500/20 bg-white dark:bg-transparent dark:text-gray-200" href="https://pay.psahelpline.ph/payment-options">
+    Payment Options
+</a>
+                <a class="whitespace-nowrap hover:bg-lime-600 text-gray-900 px-4 py-2.5 rounded-lg transition-all hover:text-white hover:shadow-md hover:shadow-lime-500/20 bg-white dark:bg-transparent dark:text-gray-200" href="https://psahelpline.ph/delivery-reminders">
+    Delivery Reminders
+</a>
+                <div x-data="{open: false}" class="group relative inline-flex items-center" x-on:click.away="open = false">
+    <button class="whitespace-nowrap group-hover:bg-lime-600 group-hover:text-white px-4 py-2.5 rounded-lg transition-all hover:shadow-md hover:shadow-lime-500/20 inline-flex items-center gap-1 bg-white dark:bg-transparent dark:text-gray-200" x-on:click="open = !open" type="button">
+        Civil Registry Documents
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8d6e63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="stroke-gray-900 group-hover:stroke-white">
+            <path d="M6 9l6 6l6 -6"></path>
+        </svg>
+
+    </button>
+    <div x-show="open" x-on:mouseleave="open = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute right-0 top-full z-50 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-zinc-900 dark:border dark:border-gray-700" style="display: none;">
+        <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/psa-birth-certificate">
+    Birth Certificate
+</a>
+                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/psa-marriage-certificate">
+    Marriage Certificate
+</a>
+                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/psa-cenomar">
+    CENOMAR
+</a>
+                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/psa-death-certificate">
+    Death Certificate
+</a>
+                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/psa-cenodeath">
+    CENODEATH
+</a>
+    </div>
+</div>
+                <div x-data="{open: false}" class="group relative inline-flex items-center" x-on:click.away="open = false">
+    <button class="whitespace-nowrap group-hover:bg-lime-600 group-hover:text-white px-4 py-2.5 rounded-lg transition-all hover:shadow-md hover:shadow-lime-500/20 inline-flex items-center gap-1 bg-white dark:bg-transparent dark:text-gray-200" x-on:click="open = !open" type="button">
+        Resources
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8d6e63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="stroke-gray-900 group-hover:stroke-white">
+            <path d="M6 9l6 6l6 -6"></path>
+        </svg>
+
+    </button>
+    <div x-show="open" x-on:mouseleave="open = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute right-0 top-full z-50 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-zinc-900 dark:border dark:border-gray-700" style="display: none;">
+        <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/faq">
+    FAQ
+</a>
+                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/blogs">
+    Blogs and News
+</a>
+                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/psa-near-me">
+    PSA Near Me
+</a>
+                    <a class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-gray-400 hover:text-lime-600 " href="https://psahelpline.ph/philippine-statistics-authority-news-and-updates">
+    PSA News and Updates
+</a>
+    </div>
+</div>
+                <a class="whitespace-nowrap hover:bg-lime-600 text-gray-900 px-4 py-2.5 rounded-lg transition-all hover:text-white hover:shadow-md hover:shadow-lime-500/20 bg-lime-50 dark:bg-gray-500/50 text-lime-700 dark:text-lime-500" href="https://self-service.psahelpline.ph/">
+    Customer Service
+</a>
+            </div>
+        </div>
+    </div>
+
+    
+    <div>
+        
+        <div x-show="isOpen" x-on:click="isOpen = false" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-100" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="opacity-0" class="xl:hidden fixed inset-0 z-40 bg-black/20" aria-hidden="true" style="display: none;"></div>
+
+        
+        <aside x-show="isOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="-translate-x-10" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-10" class="xl:hidden fixed top-0 left-0 z-50 h-full w-80 md:max-w-[50vw] bg-white " style="display: none;">
+            <div class="flex flex-col h-full">
+                <div class="flex items-center justify-between px-4 border-b border-gray-100 py-2">
+                    <div class="flex items-center min-w-50">
+                        <a href="https://psa.gov.ph/" target="_blank">
+                            <img src="./08_customer_service_page_files/psa-logo.svg" alt="PSA Logo" class="w-8 md:w-10">
+                        </a>
+                        <a href="https://psahelpline.ph/">
+                            <img src="./08_customer_service_page_files/logo.svg" alt="PSA Logo" class="w-36 lg:w-48">
+                        </a>
+                    </div>
+                    <button x-on:click="isOpen = false" type="button" class="p-2 rounded-lg text-gray-600 hover:bg-gray-100" aria-label="Close menu">
+                        <svg class="stroke-gray-600" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8d6e63" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"></path>
+                            <path d="M9 4l0 16"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto px-4 py-4 space-y-1 tracking-wide text-gray-500 font-medium">
+                    <a href="https://order-now.psahelpline.ph/order/choose-type" class="block w-full text-left whitespace-nowrap bg-white text-lime-600 border px-4 py-2 rounded-lg">Order Now</a>
+                    <a href="https://self-service.psahelpline.ph/check-status" class="block px-4 py-2 hover:bg-gray-50 rounded-lg">Check Status</a>
+                    <a href="https://pay.psahelpline.ph/payment-options" class="block px-4 py-2 hover:bg-gray-50 rounded-lg">Payment Options</a>
+                    <a href="https://psahelpline.ph/delivery-reminders" class="block px-4 py-2 hover:bg-gray-50 rounded-lg">Delivery Reminders</a>
+
+                    <div class="pt-1 relative overflow-hidden min-h-9">
+                        <button x-on:click="mobileCivilOpen = !mobileCivilOpen" type="button" class="absolute top-0 z-50 flex items-center w-full px-4 py-2 gap-2 bg-white hover:bg-gray-50 rounded-lg">
+                            <svg class="h-5 w-5 text-gray-500 transition-transform shrink-0 rotate-180" x-bind:class="{ 'rotate-180': mobileCivilOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                            <span>Civil Registry Documents</span>
+                        </button>
+                        <div x-show="mobileCivilOpen" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="-translate-y-10" x-transition:enter-end="translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0" x-transition:leave-end="-translate-y-10" class="flex gap-2 pl-4 space-y-1 overflow-hidden mt-8 z-10">
+                            <div class="border-l ml-2 p-1"></div>
+                            <div class="w-full overflow-hidden">
+                                <a href="https://psahelpline.ph/psa-birth-certificate" class="  block px-4 py-2 hover:bg-gray-50 rounded-lg">Birth Certificate</a>
+                                <a href="https://psahelpline.ph/psa-marriage-certificate" class="  block px-4 py-2 hover:bg-gray-50 rounded-lg">Marriage Certificate</a>
+                                <a href="https://psahelpline.ph/psa-cenomar" class="  block px-4 py-2 hover:bg-gray-50 rounded-lg">CENOMAR</a>
+                                <a href="https://psahelpline.ph/psa-death-certificate" class="  block px-4 py-2 hover:bg-gray-50 rounded-lg">Death Certificate</a>
+                                <a href="https://psahelpline.ph/psa-cenodeath" class="  block px-4 py-2 hover:bg-gray-50 rounded-lg">CENODEATH</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-1 relative overflow-hidden min-h-9">
+                        <button x-on:click="mobileResourcesOpen = !mobileResourcesOpen" type="button" class="absolute top-0 z-50 flex items-center w-full px-4 py-2 gap-2 bg-white hover:bg-gray-50 rounded-lg">
+                            <svg class="h-5 w-5 text-gray-500 transition-transform shrink-0 rotate-180" x-bind:class="{ 'rotate-180': mobileResourcesOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                            <span>Resources</span>
+
+                        </button>
+                        <div x-show="mobileResourcesOpen" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="-translate-y-10" x-transition:enter-end="translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0" x-transition:leave-end="-translate-y-10" class="flex gap-2 pl-4 space-y-1 overflow-hidden mt-8">
+                            <div class="border-l ml-2 p-1"></div>
+                            <div class="w-full">
+                                <a href="https://psahelpline.ph/faq" class=" block px-4 py-2 hover:bg-gray-50 rounded-lg">FAQ</a>
+                                <a href="https://psahelpline.ph/blogs" class=" block px-4 py-2 hover:bg-gray-50 rounded-lg">Blogs and News</a>
+                                <a href="https://psahelpline.ph/psa-near-me" class=" block px-4 py-2 hover:bg-gray-50 rounded-lg">PSA Near Me</a>
+                                <a href="https://psahelpline.ph/philippine-statistics-authority-news-and-updates" class=" block px-4 py-2 hover:bg-gray-50 rounded-lg">PSA News and Updates</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="https://self-service.psahelpline.ph/" class="bg-lime-50 text-lime-600 block px-4 py-2 hover:bg-gray-50 rounded-lg">Customer Service</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</nav>
+
+        <div id="header" class="bg-transparent relative overflow-hidden dark:bg-gradient-to-r dark:from-zinc-900 dark:to-gray-900/40">
+        <div class="w-full absolute inset-0 opacity-60 z-0">
+    <svg class="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M0 65 C 20 45 40 85 60 65 C 80 45 100 75 100 75 L100 100 L0 100 Z" class="fill-lime-50/60 dark:fill-zinc-800/90"></path>
+        <path d="M0 75 C 20 55 40 95 60 75 C 80 55 100 85 100 85 L100 100 L0 100 Z" class="fill-lime-50/60 dark:fill-zinc-900/70"></path>
+        <path d="M0 85 C 20 65 40 105 60 85 C 80 65 100 95 100 95 L100 100 L0 100 Z" class="fill-lime-50/60 dark:fill-zinc-900/85"></path>
+    </svg>
+</div>
+<div class="w-full absolute inset-0 opacity-60 z-0">
+    <svg class="h-full w-full opacity-80" viewBox="0 0 100 100">
+        <circle cx="180" cy="10" r="5" class="fill-lime-300/40 dark:fill-zinc-100/10"></circle>
+        <circle cx="220" cy="40" r="15" class="fill-lime-500/20 dark:fill-zinc-500/30"></circle>
+        <circle cx="260" cy="10" r="20" class="fill-lime-200 dark:fill-zinc-900"></circle>
+        <circle cx="20" cy="30" r="10" class="fill-lime-200/20 dark:fill-black/20"></circle>
+        <circle cx="75" cy="20" r="15" class="fill-lime-500/30 dark:fill-black/20"></circle>
+    </svg>
+</div>
+        <div class="container mx-auto px-6 py-2 lg:py-20 grid lg:flex lg:flex-row items-start justify-between max-w-7xl z-40">
+            <div class="lg:w-1/2 lg:mb-0 text-left z-40">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white leading-tight mb-6 ">
+                    Customer  <span class="font-extrabold text-lime-500 whitespace-nowrap">Service Support</span>
+                </h1>
+                <p class="text-lg text-gray-600 dark:text-gray-200 mb-8 leading-relaxed">Take control of your orders with ease. Get support whenever you need it and resolve issues quickly. Our customer service portal is designed to give you convenience and confidence every step of the way.</p>
+                <p class="text-lg text-gray-600 dark:text-gray-200 mb-8 leading-relaxed"> Start by entering your order reference number to the form provided to access the service options available for your order.
+                </p>
+            </div>
+
+
+            <div id="customerServiceFormSection" x-data="{ shown: false }" x-init="$nextTick(() =&gt; { shown = true })" x-show="shown" x-transition.opacity.duration.1000ms="" x-transition.translate.y.duration.1000ms="" class="lg:w-5/12 w-full max-w-xl xl:max-w-md mb-10 z-40 h-full mx-auto">
+                <div id="checkStatusForm" class="bg-white dark:bg-black/50 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 p-6 sm:p-8">
+                    <div x-data="{ show: true }" x-on:otp-sent.window="show = false">
+                        <h2 x-show="show" class="text-2xl font-bold text-gray-800 mb-2 dark:text-gray-300">
+                            How can we help you today?
+                        </h2>
+
+                        <p x-show="show" class="text-gray-500 text-sm mb-6 dark:text-gray-400">
+                            Enter your order reference number below to access the service options available for your order.
+                        </p>
+                    </div>
+
+                    <div wire:snapshot="{&quot;data&quot;:{&quot;reference_number&quot;:&quot;&quot;,&quot;otp&quot;:&quot;&quot;,&quot;sent&quot;:false,&quot;autoTriggerSend&quot;:true},&quot;memo&quot;:{&quot;id&quot;:&quot;Xmt6pj7r08zugai1qEw5&quot;,&quot;name&quot;:&quot;auth.send-otp&quot;,&quot;path&quot;:&quot;\/&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;origin&quot;:&quot;https:\/\/self-service.psahelpline.ph&quot;,&quot;route&quot;:{&quot;uri&quot;:&quot;\/&quot;,&quot;domain&quot;:null},&quot;release&quot;:&quot;a-a-a&quot;,&quot;children&quot;:[],&quot;scripts&quot;:[],&quot;assets&quot;:[],&quot;errors&quot;:[],&quot;locale&quot;:&quot;en&quot;},&quot;checksum&quot;:&quot;7f9843cf82995d8f04d3a90ba76c993f3e42ef3c6b9ab1128a24ee77cc49120f&quot;}" wire:effects="{&quot;returns&quot;:[]}" wire:id="Xmt6pj7r08zugai1qEw5" class="w-full">
+    <!--[if BLOCK]><![endif]-->        <form wire:submit="send">
+            <ui-field class="min-w-0 [&amp;:not(:has([data-flux-field])):has([data-flux-control][disabled])&gt;[data-flux-label]]:opacity-50 [&amp;:has(&gt;[data-flux-radio-group][disabled])&gt;[data-flux-label]]:opacity-50 [&amp;:has(&gt;[data-flux-checkbox-group][disabled])&gt;[data-flux-label]]:opacity-50 block *:data-flux-label:mb-3 [&amp;&gt;[data-flux-label]:has(+[data-flux-description])]:mb-2 [&amp;&gt;[data-flux-label]+[data-flux-description]]:mt-0 [&amp;&gt;[data-flux-label]+[data-flux-description]]:mb-3 [&amp;&gt;*:not([data-flux-label])+[data-flux-description]]:mt-3" data-flux-field="">
+    <label class="block font-medium text-sm text-gray-700 dark:text-gray-400 font-medium" for="reference_number">
+                    Reference Number
+                </label>
+                <input autofocus="" wire:model.blur="reference_number" class="p-5 border shadow-sm mt-2 w-full rounded-xl border-gray-200 focus:ring-1 focus:border-lime-500 focus:ring-lime-500 dark:bg-zinc-800/80" id="reference_number" type="text" name="reference_number" placeholder="Your Order Reference Number" required="required">
+
+                <div role="alert" aria-live="polite" aria-atomic="true" class="mt-3 text-sm font-medium text-red-500 dark:text-red-400 hidden" data-flux-error="">
+    </div>
+                <button id="verifyButton" type="submit" class="group flex justify-center items-center gap-1 mt-2 w-full rounded-xl bg-lime-500 hover:bg-lime-600 hover:text-white text-gray-900 font-bold py-4 px-6 transition-all shadow-lg shadow-lime-500/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
+                    Proceed
+                </button>
+</ui-field>
+        </form>
+    <!--[if ENDBLOCK]><![endif]--></div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="bg-lime-50/60 dark:bg-zinc-900/80 py-16 ">
+            <div class="text-center mb-16">
+                <h3 class="text-3xl md:text-4xl font-bold text-lime-800 dark:text-lime-500 text-center mb-10">What You Can Do</h3>
+                <p class="mt-4 max-w-3xl mx-5 md:mx-auto">
+                    The following customer services are available for your order. You may select the service you need and follow the steps to complete your request.
+                </p>
+            </div>
+
+            <!-- APR Steps Diagram -->
+            <div class="bg-white dark:bg-zinc-900 p-10 rounded-xl shadow border dark:border-gray-700 mb-6 max-w-5xl mx-5 md:mx-auto flex gap-2 items-center relative">
+                <div class="w-full">
+                    <h3 class="text-lg md:text-xl font-semibold mb-4 text-lime-700 dark:text-lime-500">Online Letter of Authorization (Online LOA)</h3>
+                    <ol class="list-none space-y-5">
+                        <li class="flex items-start text-gray-700">
+                            <span class="mr-3 text-white font-bold text-lg bg-lime-600 rounded-full w-8 h-8 flex items-center justify-center shrink-0">1</span>
+                            <div class="grid gap-3">
+                                <p class="font-semibold text-gray-900 dark:text-white">Requester's ID Verification</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">
+                                    Once your payment goes through, the website will guide you through a quick identity check to start your online Letter of Authorization (LOA). You will just need to upload a clear photo of your valid ID and take a quick live selfie following the on-screen guidelines.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <span class="mr-3 text-white font-bold text-lg bg-lime-600 rounded-full w-8 h-8 flex items-center justify-center shrink-0">2</span>
+                            <div class="grid gap-3">
+                                <p class="font-semibold text-gray-900 dark:text-white">Assign Someone to Receive your Order</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                    After the system verifies your identity, simply enter your chosen representative's full name and date of birth—just make sure they are of legal age and will be at your registered delivery address when the order arrives. Please note that your representative must be trustworthy and a responsible person to receive the order on your behalf.
+                                </p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">As soon as you submit the form, you will get a confirmation letting you know everything is successfully set up!</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Change Delivery Date Steps Diagram -->
+            <div class="bg-white dark:bg-zinc-900 p-10 rounded-xl shadow border dark:border-gray-700 mb-6 max-w-5xl mx-5 md:mx-auto flex gap-2 items-center relative">
+                <div>
+                    <h3 class="text-lg md:text-xl font-semibold mb-4 text-lime-700 dark:text-lime-500">Request to Change Delivery Date</h3>
+                    <ol class="list-none space-y-4">
+                        <li class="flex items-start text-gray-700">
+                            <span class="mr-3 text-white font-bold text-lg bg-lime-600 rounded-full w-8 h-8 flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <p class="font-semibold text-gray-900 dark:text-white">Select the delivery schedule option</p>
+                                <p class="text-sm text-gray-600 mt-1 dark:text-gray-400">Initiate the request by clicking the Select a Delivery Date button in the Delivery Schedule section.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start text-gray-700">
+                            <span class="mr-3 text-white font-bold text-lg bg-lime-600 rounded-full w-8 h-8 flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <p class="font-semibold text-gray-900 dark:text-gray-300">Choose from the available delivery dates</p>
+                                <p class="text-sm text-gray-600 mt-1 dark:text-gray-400">Select your preferred delivery date from the available options for your order and confirm.</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div x-persist="toast">
+            <ui-toast x-data="" x-on:toast-show.document="! $el.closest('ui-toast-group') &amp;&amp; $el.showToast($event.detail)" popover="manual" position="bottom end" wire:ignore="" role="status">
+    <template></template>
+</ui-toast>
+        </div>
+
+        <script src="./08_customer_service_page_files/flux.min.js.download" data-navigate-once=""></script>
+        <footer>
+    <div class="bg-slate-100 text-gray-500 dark:bg-zinc-900 dark:text-white/70 text-sm overflow-hidden relative">
+
+        <div class="absolute w-full md:w-[400px] lg:w-[500px] opacity-5 z-10">
+            <img src="./08_customer_service_page_files/psa-logo.svg" alt="PSA Logo" class="w-full rounded-full opacity-40 lg:opacity-70">
+        </div>
+
+        <div class="max-w-3xl sm:px-12 lg:max-w-7xl mx-auto px-4 lg:px-8 pt-12 ">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 mx-auto md:gap-0 lg:gap-8 mb-4 lg:mb-8">
+                
+                <div class="w-full gap-4 col-span-1
+                         
+                         flex justify-center items-center
+                         
+                         sm:flex-row sm:col-span-3 sm:items-center
+                         
+                         md:items-center md:max-w-xl md:mb-8
+                         
+                         lg:flex-col lg:items-start lg:col-span-1">
+                    <a href="https://psa.gov.ph/" target="_blank" class="grid items-center rounded-full overflow-hidden w-24 h-24 sm:w-40 lg:w-32 lg:h-32 max-sm:flex-shrink-0">
+                        <img src="./08_customer_service_page_files/psa-logo.svg" alt="PSA Logo" class="w-full rounded-full">
+                    </a>
+                    <p class="text-gray-500 dark:text-white/70 pr-4 leading-relaxed text-xs sm:text-sm items-start lg:flex lg:flex-col lg:items-start">
+                        <img src="./08_customer_service_page_files/logo.svg" alt="PSA Logo" class="h-4 sm:h-5 lg:h-6 -ml-1 text-lime-500 float-left"> is the leading authorized online request channel for PSA civil registry documents. Serving Filipinos worldwide with security and speed since 2000.
+                    </p>
+                </div>
+
+                
+                <div class="max-sm:mt-8 z-40">
+                    <h4 class="mb-4 md:mb-0 lg:mb-4 font-bold uppercase tracking-wider text-xs text-gray-700 dark:text-white/80">Services</h4>
+                    <ul class="gap-2 md:pt-4 grid grid-cols-2 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-1">
+                        <li><a href="https://psahelpline.ph/psa-birth-certificate" class="hover:text-lime-500 transition">Birth Certificate</a></li>
+                        <li><a href="https://psahelpline.ph/psa-marriage-certificate" class="hover:text-lime-500 transition">Marriage Certificate</a></li>
+                        <li><a href="https://psahelpline.ph/psa-death-certificate" class="hover:text-lime-500 transition">Death Certificate</a></li>
+                        <li><a href="https://psahelpline.ph/psa-cenomar" class="hover:text-lime-500 transition">CENOMAR</a></li>
+                        <li><a href="https://psahelpline.ph/psa-cenodeath" class="hover:text-lime-500 transition">CENODEATH</a></li>
+                        <li><a href="https://self-service.psahelpline.ph/" class="hover:text-lime-500 transition">E-Certificate</a></li>
+                        <li><a href="https://psahelpline.ph/dfa" class="hover:text-lime-500 transition">Apostille Services</a></li>
+                    </ul>
+                </div>
+
+                
+                <div class="max-sm:mt-8 z-40">
+                    <h4 class="mb-4 md:mb-0 lg:mb-4 text-gray-700 dark:text-white/80 font-bold uppercase tracking-wider text-xs">Resources</h4>
+                    <ul class="gap-2 md:pt-4 grid grid-cols-2 sm:grid-cols-1">
+                        <li><a href="https://self-service.psahelpline.ph/check-status" class="hover:text-lime-500 transition">Application Status</a></li>
+                        <li><a href="https://psahelpline.ph/faq" class="hover:text-lime-500 transition">FAQs</a></li>
+                        <li><a href="https://psahelpline.ph/privacy-policy" class="hover:text-lime-500 transition">Privacy Policy</a></li>
+                        <li><a href="https://psahelpline.ph/user-agreement" class="hover:text-lime-500 transition">Terms and Conditions</a></li>
+                    </ul>
+                </div>
+
+                
+                <div class="max-sm:mt-8 z-40">
+                    <h4 class="mb-4 md:mb-0 lg:mb-4 text-gray-700 dark:text-white/80 font-bold uppercase tracking-wider text-xs">Contact Us</h4>
+                    <ul class="gap-2 md:pt-4 grid grid-cols-2 sm:grid-cols-1">
+                        <li class="flex items-start gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="flex-shrink-0 stroke-lime-500 text-transparent stroke-2">
+        <path d="M9 3a1 1 0 0 1 .877 .519l.051 .11l2 5a1 1 0 0 1 -.313 1.16l-.1 .068l-1.674 1.004l.063 .103a10 10 0 0 0 3.132 3.132l.102 .062l1.005 -1.672a1 1 0 0 1 1.113 -.453l.115 .039l5 2a1 1 0 0 1 .622 .807l.007 .121v4c0 1.657 -1.343 3 -3.06 2.998c-8.579 -.521 -15.418 -7.36 -15.94 -15.998a3 3 0 0 1 2.824 -2.995l.176 -.005h4z"></path>
+    </svg>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                            <div class="flex flex-col">
+                                <a href="tel:(02) 8737-1111" class="font-bold hover:text-lime-600">(02) 8737-1111</a>
+                                <span>Customer Helpline</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8d6e63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 stroke-lime-500 text-transparent stroke-2">
+        <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"></path>
+        <path d="M3 7l9 6l9 -6"></path>
+    </svg>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                            <div class="flex flex-col">
+                                <a href="mailto:help@psahelpline.ph" class="font-bold hover:text-lime-600">help@psahelpline.ph</a>
+                                <span>Support Email</span>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <p class="pt-5 border-t mt-4">PSAHelpline.ph is a service provided by <a href="https://teleserv.ph/" class="text-lime-600 hover:text-lime-600 hover:underline">Pilipinas Teleserv</a>, an authorized service provider of the Philippine Statistics Authority</p>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2 py-4 w-full inset-0">
+                            <a target="_blank" href="https://www.facebook.com/PSAHelpline.ph" class="z-40">
+                    <img class="w-8 bg-white rounded-full border border-transparent hover:border-lime-500" src="./08_customer_service_page_files/facebook.png" alt="Facebook page of PSAHelpline.ph">
+                </a>
+                            <a target="_blank" href="https://www.tiktok.com/@psahelpline.ph" class="z-40">
+                    <img class="w-8 bg-white rounded-full border border-transparent hover:border-lime-500" src="./08_customer_service_page_files/tiktok.png" alt="Tiktok of PSAHelpline.ph">
+                </a>
+                            <a target="_blank" href="https://x.com/PSAHelpline" class="z-40">
+                    <img class="w-8 p-0.5 bg-white rounded-full border border-transparent hover:border-lime-500" src="./08_customer_service_page_files/x.png" alt="X of PSAHelpline.ph">
+                </a>
+                            <a target="_blank" href="https://www.instagram.com/psahelpline.ph/" class="z-40">
+                    <img class="w-8 bg-white rounded-full border border-transparent hover:border-lime-500" src="./08_customer_service_page_files/instagram.png" alt="Instagram of PSAHelpline.ph">
+                </a>
+                            <a target="_blank" href="https://www.youtube.com/@psahelpline" class="z-40">
+                    <img class="w-8 bg-white rounded-full border border-transparent hover:border-lime-500" src="./08_customer_service_page_files/youtube.png" alt="Youtube of PSAHelpline.ph">
+                </a>
+                            <a target="_blank" href="https://www.threads.com/@psahelpline.ph" class="z-40">
+                    <img class="w-8 p-0.5 bg-white rounded-full border border-transparent hover:border-lime-500" src="./08_customer_service_page_files/threads.png" alt="Threads of PSAHelpline.ph">
+                </a>
+                    </div>
+
+        
+        <div class="w-full absolute inset-0 opacity-5">
+            <svg class="h-full w-full opacity-80" viewBox="0 0 100 100">
+                <circle cx="180" cy="10" r="5" fill="gray"></circle>
+                <circle cx="220" cy="40" r="15" fill="gray"></circle>
+                <circle cx="260" cy="10" r="20" fill="gray"></circle>
+                <circle cx="20" cy="30" r="10" fill="gray"></circle>
+                <circle cx="75" cy="20" r="15" fill="gray"></circle>
+            </svg>
+        </div>
+        <div class="w-full absolute inset-0 opacity-5">
+
+            <svg class="h-full w-full opacity-80" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M0 65 C 20 45 40 85 60 65 C 80 45 100 75 100 75 L100 100 L0 100 Z" fill="gray"></path>
+                <path d="M0 75 C 20 55 40 95 60 75 C 80 55 100 85 100 85 L100 100 L0 100 Z" fill="gray" opacity="0.5"></path>
+            </svg>
+        </div>
+    </div>
+
+    <div class="bg-slate-200 dark:bg-black py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-gray-400">
+            <div class="flex flex-col md:flex-row justify-center items-center">
+                <p>© 2026 PSAHelpline.ph. All rights reserved</p>
+            </div>
+        </div>
+    </div>
+</footer>
+    <script src="./08_customer_service_page_files/livewire.min.js.download" nonce="" data-csrf="oV2y7TgbBpkzpZyrbkR58ORpGvFdR2uBhouYZvvD" data-update-uri="/livewire/update" data-navigate-once="true"></script>
+
+
+
+
+</body></html>
