@@ -77,11 +77,11 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 2A — State Context & Reusable Wizard Primitives
 - **Depends on:** Phase 1 Gate.
-- [ ] Build `src/context/OrderContext.tsx` and wrap `<App />` with `OrderProvider`:
+- [x] Build `src/context/OrderContext.tsx` and wrap `<App />` with `OrderProvider`:
   - In-memory `OrderDraft` via `useState` + `updateOrder(patch)` + `resetOrder()` (no draft `localStorage` persistence so tasks `T1`–`T5` always start fresh).
   - ~10-line `localStorage` helper under key `psa_submitted_orders_v1` (`saveSubmittedOrder`, `getSubmittedOrders`).
-- [ ] Build `src/components/Stepper.tsx`: 7-stage horizontal progress indicator (`Document` → `Requester` → `Receiving` → `Details` → `Delivery & Verification` → `Review` → `Payment`) with `Step X of 7` readout and completed/active/upcoming states.
-- [ ] Build `src/components/FormField.tsx`: consistent label + red `*` required signifier (`aria-required="true"`) + inline error display (`role="alert"`).
+- [x] Build `src/components/Stepper.tsx`: 7-stage horizontal progress indicator (`Document` → `Requester` → `Receiving` → `Details` → `Delivery & Verification` → `Review` → `Payment`) with `Step X of 7` readout and completed/active/upcoming states.
+- [x] Build `src/components/FormField.tsx`: consistent label + red `*` required signifier (`aria-required="true"`) + inline error display (`role="alert"`).
 
 ### Slice 2B — Selection Steps (`step: 0..2`)
 - **Depends on:** Slice 2A.
