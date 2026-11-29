@@ -103,13 +103,13 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 2D — Review, Simulated Payment & Confirmation (`step: 7..9`)
 - **Depends on:** Slice 2C.
-- [ ] **Step 7 — Review Your Request:** Summary cards (*Document & Receiving*, *Certificate Details*, *Contact & Delivery*, *Fee Breakdown* computed inline as `unitPrice × copies`) with `[Edit]` links jumping directly to `step 0 (Document)`, `step 2 (Receiving)`, `step 3 (Details)`, `step 4 (Contact)`, or `step 5 (Delivery)` while preserving all other data (plus a `Return to Review` shortcut when editing), and two required agreement checkboxes.
-- [ ] **Step 8 — Payment (Simulated):** Displays Amount Due, 6 payment method radios (Card, GCash, Maya, QR PH, Online Banking, OTC 7-Eleven / Palawan), dynamic instructions panel updating per selection, and `Pay ₱XXX.00` button with ~600ms simulated processing spinner.
-- [ ] **Step 9 — Confirmation (Request Received):** On payment completion, save `SubmittedOrder` (`stageIndex: 0`) to `psa_submitted_orders_v1`, store it in `OrderFlowPage` local state (`submittedOrder`) to render the receipt, and immediately call `resetOrder()` so subsequent tasks (`T2`, `T3`) start clean. Displays checkmark, generated Reference ID (`PSA-2026-XXXXXX`), Estimated Delivery, Payment Method, Email, Mobile No., Amount Paid, `Track this request` (`/track?ref=...`), and `Return to Home`.
-- [ ] Wire submit-time validation on `Continue` click across all steps returning `Record<string, string>` inline errors.
+- [x] **Step 7 — Review Your Request:** Summary cards (*Document & Receiving*, *Certificate Details*, *Contact & Delivery*, *Fee Breakdown* computed inline as `unitPrice × copies`) with `[Edit]` links jumping directly to `step 0 (Document)`, `step 2 (Receiving)`, `step 3 (Details)`, `step 4 (Contact)`, or `step 5 (Delivery)` while preserving all other data (plus a `Return to Review` shortcut when editing), and two required agreement checkboxes.
+- [x] **Step 8 — Payment (Simulated):** Displays Amount Due, 6 payment method radios (Card, GCash, Maya, QR PH, Online Banking, OTC 7-Eleven / Palawan), dynamic instructions panel updating per selection, and `Pay ₱XXX.00` button with ~600ms simulated processing spinner.
+- [x] **Step 9 — Confirmation (Request Received):** On payment completion, save `SubmittedOrder` (`stageIndex: 0`) to `psa_submitted_orders_v1`, store it in `OrderFlowPage` local state (`submittedOrder`) to render the receipt, and immediately call `resetOrder()` so subsequent tasks (`T2`, `T3`) start clean. Displays checkmark, generated Reference ID (`PSA-2026-XXXXXX`), Estimated Delivery, Payment Method, Email, Mobile No., Amount Paid, `Track this request` (`/track?ref=...`), and `Return to Home`.
+- [x] Wire submit-time validation on `Continue` click across all steps returning `Record<string, string>` inline errors.
 
 ### Phase 2 Exit Gate & Docs Handoff
-- [ ] **Build Gate:** `npx tsc --noEmit` passes with **0 errors**.
+- [x] **Build Gate:** `npx tsc --noEmit` passes with **0 errors**.
 - [ ] **Usability Walkthrough Gate:**
   - [ ] **T1 (Aldous):** Birth Certificate → Myself → Home Delivery → GCash → Confirmation with generated Reference ID & correct fee.
   - [ ] **T2 (John):** Marriage Certificate → Myself → OTC (7-Eleven / Palawan) instructions clearly displayed → Confirmation.
