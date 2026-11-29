@@ -50,16 +50,54 @@ export function createInitialDraft(): OrderDraft {
   };
 }
 
+const VALID_CERTIFICATES = new Set<string>(['birth', 'marriage', 'death', 'cenomar', 'cenodeath']);
+const VALID_RELATIONSHIPS = new Set<string>(['self', 'child', 'mother', 'father', 'spouse', 'other']);
+const VALID_RECEIVING = new Set<string>([
+  'home_delivery',
+  'branch_pickup',
+  'e_certificate',
+  'international',
+]);
+const VALID_PAYMENTS = new Set<string>([
+  'card',
+  'gcash',
+  'maya',
+  'qr_ph',
+  'online_banking',
+  'otc_cash',
+]);
+
 function isSubmittedOrder(value: unknown): value is SubmittedOrder {
   if (typeof value !== 'object' || value === null) return false;
   const record = value as Record<string, unknown>;
   return (
     typeof record.referenceNumber === 'string' &&
+    typeof record.submittedAt === 'string' &&
     typeof record.certificateType === 'string' &&
+    VALID_CERTIFICATES.has(record.certificateType) &&
+    typeof record.relationship === 'string' &&
+    VALID_RELATIONSHIPS.has(record.relationship) &&
     typeof record.receivingMethod === 'string' &&
+    VALID_RECEIVING.has(record.receivingMethod) &&
     typeof record.ownerDisplayName === 'string' &&
+    typeof record.contactEmail === 'string' &&
+    typeof record.contactMobile === 'string' &&
+    typeof record.paymentMethod === 'string' &&
+    VALID_PAYMENTS.has(record.paymentMethod) &&
+    typeof record.copies === 'number' &&
+    Number.isFinite(record.copies) &&
+    record.copies > 0 &&
+    typeof record.unitPrice === 'number' &&
+    Number.isFinite(record.unitPrice) &&
+    record.unitPrice >= 0 &&
     typeof record.totalAmount === 'number' &&
-    typeof record.stageIndex === 'number'
+    Number.isFinite(record.totalAmount) &&
+    record.totalAmount >= 0 &&
+    typeof record.estimatedDelivery === 'string' &&
+    typeof record.stageIndex === 'number' &&
+    Number.isInteger(record.stageIndex) &&
+    record.stageIndex >= 0 &&
+    record.stageIndex <= 4
   );
 }
 
