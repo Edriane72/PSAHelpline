@@ -85,10 +85,10 @@ All pre-flight stack, visual, and pricing decisions are locked for implementatio
 
 ### Slice 2B — Selection Steps (`step: 0..2`)
 - **Depends on:** Slice 2A.
-- [ ] Build `OrderFlowPage.tsx` shell with focused Wizard Header (`PSAHelpline.ph` + `Save and Exit` confirmation calling `resetOrder()` and navigating to `/`), `Stepper`, `← Back` / `Continue` footer, and plain `step` index state (`0..9`).
-- [ ] **Step 0 — Document Selection:** 5 certificate radio cards with descriptions & starting fees; on `/order` mount, call `resetOrder()` and apply `?doc=<certificateType>` pre-selection if present.
-- [ ] **Step 1 — Requester & Eligibility:** 6 relationship options (`Myself`, `My child`, `My mother`, `My father`, `My spouse`, `Someone else`) with inline eligibility banner (blocks invalid combos like Death Certificate for `Myself` and displays 18+/authorization guidance).
-- [ ] **Step 2 — Receiving Option:** 4 fulfillment radio cards (`Home delivery`, `Branch pickup`, `E-certificate`, `International`) showing per-copy pricing and an amber upfront International self-arranged courier callout.
+- [x] Build `OrderFlowPage.tsx` shell with focused Wizard Header (`PSAHelpline.ph` + `Save and Exit` confirmation calling `resetOrder()` and navigating to `/`), `Stepper`, `← Back` / `Continue` footer, and plain `step` index state (`0..9`).
+- [x] **Step 0 — Document Selection:** 5 certificate radio cards with descriptions & starting fees; on `/order` mount, call `resetOrder()` and apply `?doc=<certificateType>` pre-selection if present.
+- [x] **Step 1 — Requester & Eligibility:** 6 relationship options (`Myself`, `My child`, `My mother`, `My father`, `My spouse`, `Someone else`) with inline eligibility banner (blocks invalid combos like Death Certificate for `Myself` and displays 18+/authorization guidance).
+- [x] **Step 2 — Receiving Option:** 4 fulfillment radio cards (`Home delivery`, `Branch pickup`, `E-certificate`, `International`) showing per-copy pricing and an amber upfront International self-arranged courier callout.
 
 ### Slice 2C — Details, Contact, Delivery & Demo Verification (`step: 3..6`)
 - **Depends on:** Slice 2B. *(Note: split step views into `src/pages/order/` only if `OrderFlowPage.tsx` exceeds ~350 lines.)*
