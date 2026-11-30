@@ -79,15 +79,15 @@ Execute **one slice per prompt** in strict order. Do not advance to the next sli
 - **Figma / Spec Reference:** [01_homepage_hero-readiness-documents.jpg](./figma-design/01_homepage_hero-readiness-documents.jpg) · `design.md §6, §7, §9, §10`
 - **Target Files:** `src/components/Layout.tsx`, `src/pages/HomePage.tsx`, `src/components/DocumentModal.tsx`
 - **Depends on:** Slice D1.
-- [ ] Update `Layout.tsx` to support two header modes:
+- [x] Update `Layout.tsx` to support two header modes:
   - **Homepage integrated hero header:** Transparent over the `#426E0A` / green hero backing, white `PSAHelpline.ph` brand mark, white nav links (`Services`, `Delivery`, `Requirements`, `FAQ`, `Track Application`), thin light bottom divider, and isolated blue `Start a Request` CTA (`#0E2FD2`).
   - **Utility page header (`/track`, `/faqs`):** Clean white surface, dark navy links, green `Start a Request` CTA, and accessible compact mobile menu (`≥ 44×44px` trigger, keyboard focusable, all 5 nav destinations reachable).
-- [ ] Rebuild `HomePage.tsx` Sections 1–3 for visual parity with `01_homepage_hero-readiness-documents.jpg`:
+- [x] Rebuild `HomePage.tsx` Sections 1–3 for visual parity with `01_homepage_hero-readiness-documents.jpg`:
   1. **Hero:** Green-to-lime gradient with `#426E0A` readable backing behind all white text, 60px Figtree headline, concise subcopy naming all 5 certificates, green `Start a new request →` (`#177E23`) + white `Track an application` (dark green text + search icon), and `Certificate_Fan.sanitized.png` anchored lower-right with protected text area and clean boundary crop.
   2. **Before You Start (`#before-you-start`):** Open white section (no heavy bordered metric boxes), centered uppercase Figtree heading, 3 evenly spaced readiness stats (`18+ and authorized`, `From ₱300.00`, `3–8 working days`) in large `#1A8C27` figures with navy/slate labels and compact qualifiers.
   3. **Choose a Document (`#documents`):** `#F6FFEA` pale-green section, centered uppercase heading, 5 white `12px`-radius cards (`2px` `#C4EA97` border) arranged 3-on-top + 2-centered-bottom on wide screens (`~1120px` group, wrapping cleanly on smaller widths). Each card shows uppercase Figtree title, `From ₱...` starting price, concise description, green `Request` button + high-contrast outlined `View Details` button (accessible names identifying the document), and the matching `src/assets/illustrations/*.svg` near lower-right without obstructing buttons.
-- [ ] Restyle `DocumentModal.tsx` to `12px` radius, `0 16px 48px rgba(17,28,45,0.20)` shadow, `#177E23` primary request CTA, `≥ 44×44px` close button, and body scroll lock while open (preserving existing Escape + Tab focus trap + focus return).
-- [ ] **Verification Gate:** `npx tsc --noEmit` passes; side-by-side visual parity check against `reference/figma-design/01_homepage_hero-readiness-documents.jpg` at `1440px` and `1280px`; check hero text contrast and modal keyboard behavior.
+- [x] Restyle `DocumentModal.tsx` to `12px` radius, `0 16px 48px rgba(17,28,45,0.20)` shadow, `#177E23` primary request CTA, `≥ 44×44px` close button, and body scroll lock while open (preserving existing Escape + Tab focus trap + focus return).
+- [x] **Verification Gate:** `npx tsc --noEmit` passes; side-by-side visual parity check against `reference/figma-design/01_homepage_hero-readiness-documents.jpg` at `1440px` and `1280px`; check hero text contrast and modal keyboard behavior.
 
 ### Slice D3 — Homepage Lower Sections (Receiving Options through Footer)
 - **Figma / Spec Reference:** [02_homepage_receiving-options-frame.png](./figma-design/02_homepage_receiving-options-frame.png) · `design.md §6`
