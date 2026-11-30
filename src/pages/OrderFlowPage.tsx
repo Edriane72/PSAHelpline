@@ -15,6 +15,7 @@ import OrderMiddleSteps from './order/OrderMiddleSteps';
 import OrderFinalSteps from './order/OrderFinalSteps';
 import {
   CERTIFICATE_OPTIONS,
+  PICKUP_BRANCHES,
   RECEIVING_OPTIONS,
   RELATIONSHIP_OPTIONS,
   getUnitPrice,
@@ -27,6 +28,18 @@ const VALID_DOC_TYPES = new Set<string>(['birth', 'marriage', 'death', 'cenomar'
 
 function isCertificateType(value: string | null): value is CertificateType {
   return value !== null && VALID_DOC_TYPES.has(value);
+}
+
+function isValidIsoDate(value: string): boolean {
+  const trimmed = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return false;
+  const [year, month, day] = trimmed.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  );
 }
 
 export default function OrderFlowPage() {
@@ -57,6 +70,7 @@ export default function OrderFlowPage() {
     const docParam = searchParams.get('doc');
     if (isCertificateType(docParam)) {
       if (draft.certificateType === null) {
+        hasValidatedRestoredStepRef.current = true;
         updateOrder({ certificateType: docParam });
         setStep(0);
       } else if (draft.certificateType !== docParam) {
@@ -64,6 +78,7 @@ export default function OrderFlowPage() {
           'You already have saved progress for another certificate. Replace it with this new request?',
         );
         if (replaceDraft) {
+          hasValidatedRestoredStepRef.current = true;
           resetOrder();
           updateOrder({ certificateType: docParam });
           setStep(0);
@@ -179,8 +194,8 @@ export default function OrderFlowPage() {
       if (!sexAtBirth) {
         nextErrors.sexAtBirth = 'Please select sex recorded at birth.';
       }
-      if (!dateOfEvent.trim()) {
-        nextErrors.dateOfEvent = 'Please select the event date.';
+      if (!isValidIsoDate(dateOfEvent)) {
+        nextErrors.dateOfEvent = 'Please select a valid event date.';
       }
       if (!placeOfEvent.trim()) {
         nextErrors.placeOfEvent = 'Please enter the city/municipality and province.';
@@ -216,8 +231,8 @@ export default function OrderFlowPage() {
       if (!isValidEmail) {
         nextErrors.email = 'Please enter a valid email address.';
       }
-      if (!dateOfBirth.trim()) {
-        nextErrors.contactDob = "Please enter the requester's date of birth.";
+      if (!isValidIsoDate(dateOfBirth)) {
+        nextErrors.contactDob = "Please enter a valid requester's date of birth.";
       }
     }
 
@@ -240,8 +255,8 @@ export default function OrderFlowPage() {
           nextErrors.postalCode = 'Please enter a valid 4-digit postal code.';
         }
       } else if (method === 'branch_pickup') {
-        if (!draft.delivery.pickupBranch.trim()) {
-          nextErrors.pickupBranch = 'Please choose a pickup branch.';
+        if (!PICKUP_BRANCHES.includes(draft.delivery.pickupBranch)) {
+          nextErrors.pickupBranch = 'Please choose a valid pickup branch.';
         }
       } else if (method === 'international') {
         if (!draft.delivery.destinationCountry.trim()) {
