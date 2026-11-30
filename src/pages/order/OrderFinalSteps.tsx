@@ -598,10 +598,11 @@ export default function OrderFinalSteps({
 
             {submittedOrder.paymentMethod === 'otc_cash' && (
               <div className="mt-4 rounded-lg border border-amber-300 bg-status-warning-bg p-3 text-xs text-status-warning-text">
-                <strong>Over-the-Counter Reminder:</strong> Present Reference ID{' '}
-                <span className="font-mono font-bold">{submittedOrder.referenceNumber}</span> at any
-                7-Eleven (CLiQQ) or Palawan Pawnshop branch within 48 hours to complete cash
-                payment.
+                <strong>Over-the-Counter Example (Demo Only):</strong> In a live order, you would
+                present Reference ID{' '}
+                <span className="font-mono font-bold">{submittedOrder.referenceNumber}</span> at
+                7-Eleven (CLiQQ), Palawan Pawnshop, Bayad Center, or a Dragonpay OTC partner within
+                48 hours. <strong>Do not make a real payment with this demo reference.</strong>
               </div>
             )}
           </div>

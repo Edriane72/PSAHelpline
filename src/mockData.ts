@@ -256,10 +256,10 @@ export const PAYMENT_OPTIONS: PaymentOption[] = [
     label: 'Over-the-counter payment',
     subtitle: '7-Eleven (CLiQQ), Dragonpay OTC, Palawan Pawnshop, Bayad Center',
     instructions: [
-      'Step 1: Note your Reference Number after clicking Pay.',
-      'Step 2: Visit any 7-Eleven (CLiQQ kiosk), Palawan Express, Bayad Center, or Dragonpay OTC partner within 48 hours.',
-      'Step 3: Present your Reference Number to the cashier and pay the exact amount in cash.',
-      'Step 4: Keep your printed receipt; payment is verified within a few hours.',
+      'Example Step 1: Note your demo Reference Number after clicking Pay.',
+      'Example Step 2: In a live PSAHelpline order, you would visit 7-Eleven (CLiQQ), Palawan Express, Bayad Center, or a Dragonpay OTC partner within 48 hours.',
+      'Example Step 3: Present your Reference Number to the cashier and pay the exact amount in cash, then keep the printed receipt.',
+      'Demo Notice: Do NOT take this prototype Reference Number to a real payment partner or make any real cash payment.',
     ],
   },
 ];
