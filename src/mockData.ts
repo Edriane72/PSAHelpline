@@ -293,7 +293,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'Payments',
     question: 'How do I pay in cash at 7-Eleven or Palawan Pawnshop?',
     answer:
-      'Choose "Over-the-counter payment" at the Payment step. After submitting your order, take your Reference Number to any 7-Eleven CLiQQ kiosk or Palawan Pawnshop branch within 48 hours and pay the exact amount to the cashier.',
+      'Choose "Over-the-counter payment" at the Payment step. In a live PSAHelpline order, you would take your Reference Number to a 7-Eleven (CLiQQ), Palawan Pawnshop, Bayad Center, or Dragonpay OTC partner within 48 hours and pay in cash. Demo Notice: Do not take any prototype Reference Number from this demo to a real payment partner or make any real payment.',
   },
   {
     id: 'faq-4',

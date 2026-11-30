@@ -261,6 +261,7 @@ export function saveSubmittedOrder(order: SubmittedOrder): void {
 interface OrderContextValue {
   draft: OrderDraft;
   savedStep: number;
+  draftStorageError: boolean;
   setSavedStep: (step: number) => void;
   updateOrder: (patch: Partial<OrderDraft>) => void;
   resetOrder: () => void;
@@ -274,12 +275,14 @@ export function OrderProvider({ children }: { children: ReactNode }) {
   const [initial] = useState<StoredDraftPayload>(loadStoredDraft);
   const [draft, setDraft] = useState<OrderDraft>(initial.draft);
   const [savedStep, setSavedStepState] = useState<number>(initial.step);
+  const [draftStorageError, setDraftStorageError] = useState<boolean>(false);
 
   useEffect(() => {
     try {
       const hasProgress = savedStep > 0 || draft.certificateType !== null;
       if (!hasProgress) {
         window.localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
+        setDraftStorageError(false);
         return;
       }
       const payload: StoredDraftPayload = {
@@ -287,8 +290,9 @@ export function OrderProvider({ children }: { children: ReactNode }) {
         step: Math.min(Math.max(savedStep, 0), 8),
       };
       window.localStorage.setItem(ORDER_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+      setDraftStorageError(false);
     } catch {
-      // Ignore storage quota or private browsing errors
+      setDraftStorageError(true);
     }
   }, [draft, savedStep]);
 
@@ -305,8 +309,9 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     setSavedStepState(0);
     try {
       window.localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
+      setDraftStorageError(false);
     } catch {
-      // Ignore storage errors
+      setDraftStorageError(true);
     }
   }, []);
 
@@ -315,6 +320,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       value={{
         draft,
         savedStep,
+        draftStorageError,
         setSavedStep,
         updateOrder,
         resetOrder,

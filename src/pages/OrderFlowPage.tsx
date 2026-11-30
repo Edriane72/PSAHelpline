@@ -32,8 +32,15 @@ function isCertificateType(value: string | null): value is CertificateType {
 export default function OrderFlowPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { draft, savedStep, setSavedStep, updateOrder, resetOrder, saveSubmittedOrder } =
-    useOrder();
+  const {
+    draft,
+    savedStep,
+    draftStorageError,
+    setSavedStep,
+    updateOrder,
+    resetOrder,
+    saveSubmittedOrder,
+  } = useOrder();
 
   const [step, setStep] = useState<number>(savedStep);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -44,16 +51,25 @@ export default function OrderFlowPage() {
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const prevStepRef = useRef<number>(savedStep);
   const paymentTimerRef = useRef<number | null>(null);
+  const hasValidatedRestoredStepRef = useRef<boolean>(false);
 
   useEffect(() => {
     const docParam = searchParams.get('doc');
     if (isCertificateType(docParam)) {
-      if (draft.certificateType !== docParam) {
-        resetOrder();
+      if (draft.certificateType === null) {
         updateOrder({ certificateType: docParam });
         setStep(0);
-        setIsEditingFromReview(false);
-        setSubmittedOrder(null);
+      } else if (draft.certificateType !== docParam) {
+        const replaceDraft = window.confirm(
+          'You already have saved progress for another certificate. Replace it with this new request?',
+        );
+        if (replaceDraft) {
+          resetOrder();
+          updateOrder({ certificateType: docParam });
+          setStep(0);
+          setIsEditingFromReview(false);
+          setSubmittedOrder(null);
+        }
       }
       setErrors({});
       setSearchParams({}, { replace: true });
@@ -97,14 +113,21 @@ export default function OrderFlowPage() {
   };
 
   const handleSaveAndExit = () => {
+    if (isProcessingPayment) return;
     navigate('/');
   };
 
   const handleStartFresh = () => {
+    if (isProcessingPayment) return;
     const confirmed = window.confirm(
       'Clear your saved progress and start a new certificate request?',
     );
     if (confirmed) {
+      if (paymentTimerRef.current !== null) {
+        window.clearTimeout(paymentTimerRef.current);
+        paymentTimerRef.current = null;
+      }
+      setIsProcessingPayment(false);
       resetOrder();
       setStep(0);
       setErrors({});
@@ -251,8 +274,8 @@ export default function OrderFlowPage() {
     return nextErrors;
   };
 
-  const findFirstInvalidStep = (): number | null => {
-    for (let idx = 0; idx <= 6; idx += 1) {
+  const findFirstInvalidStep = (maxExclusiveStep = 7): number | null => {
+    for (let idx = 0; idx < maxExclusiveStep; idx += 1) {
       if (Object.keys(validateStep(idx)).length > 0) {
         return idx;
       }
@@ -260,8 +283,29 @@ export default function OrderFlowPage() {
     return null;
   };
 
+  useEffect(() => {
+    if (hasValidatedRestoredStepRef.current) return;
+    hasValidatedRestoredStepRef.current = true;
+    if (step > 0 && step < 9) {
+      const firstInvalid = findFirstInvalidStep(step);
+      if (firstInvalid !== null) {
+        setStep(firstInvalid);
+      }
+    }
+  });
+
   const handleSubmitPayment = () => {
     if (isProcessingPayment) return;
+
+    const firstInvalidPrerequisite = findFirstInvalidStep(8);
+    if (firstInvalidPrerequisite !== null) {
+      const prereqErrors = validateStep(firstInvalidPrerequisite);
+      setStep(firstInvalidPrerequisite);
+      setErrors(prereqErrors);
+      focusFirstError();
+      return;
+    }
+
     const stepErrors = validateStep(8);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
@@ -412,8 +456,9 @@ export default function OrderFlowPage() {
 
           <button
             type="button"
+            disabled={isProcessingPayment}
             onClick={handleSaveAndExit}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-tint"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-tint disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-surface-subtle disabled:text-text-secondary"
           >
             Save and Exit
           </button>
@@ -423,16 +468,30 @@ export default function OrderFlowPage() {
       <main id="main-content" className="mx-auto w-full max-w-[780px] flex-1 px-4 py-8 sm:px-6">
         {step < 9 && <Stepper currentStep={step} />}
 
-        {step < 9 && (step > 0 || draft.certificateType !== null) && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-brand bg-surface-tint px-4 py-2.5 text-xs text-text-primary">
-            <span>Progress is saved automatically in this browser.</span>
-            <button
-              type="button"
-              onClick={handleStartFresh}
-              className="inline-flex min-h-[44px] items-center rounded px-2 font-semibold text-action-primary underline underline-offset-4 hover:text-action-primary-hover"
-            >
-              Start fresh
-            </button>
+        {step < 9 && (step > 0 || draft.certificateType !== null || draftStorageError) && (
+          <div
+            role={draftStorageError ? 'alert' : undefined}
+            className={`mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
+              draftStorageError
+                ? 'border-amber-300 bg-status-warning-bg text-status-warning-text'
+                : 'border-border-brand bg-surface-tint text-text-primary'
+            }`}
+          >
+            <span>
+              {draftStorageError
+                ? 'Browser storage is unavailable — your progress cannot be saved across reloads.'
+                : 'Progress is saved automatically in this browser.'}
+            </span>
+            {(step > 0 || draft.certificateType !== null) && (
+              <button
+                type="button"
+                disabled={isProcessingPayment}
+                onClick={handleStartFresh}
+                className="inline-flex min-h-[44px] items-center rounded px-2 font-semibold text-action-primary underline underline-offset-4 hover:text-action-primary-hover disabled:cursor-not-allowed disabled:text-text-secondary"
+              >
+                Start fresh
+              </button>
+            )}
           </div>
         )}
 

@@ -602,7 +602,11 @@ export default function OrderFinalSteps({
                 present Reference ID{' '}
                 <span className="font-mono font-bold">{submittedOrder.referenceNumber}</span> at
                 7-Eleven (CLiQQ), Palawan Pawnshop, Bayad Center, or a Dragonpay OTC partner within
-                48 hours. <strong>Do not make a real payment with this demo reference.</strong>
+                48 hours.{' '}
+                <strong>
+                  Do not take this demo Reference Number to any payment partner or make any real
+                  payment.
+                </strong>
               </div>
             )}
           </div>
