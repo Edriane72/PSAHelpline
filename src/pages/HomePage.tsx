@@ -180,7 +180,7 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   to="/order"
-                  className="focus-on-dark inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg bg-action-primary px-6 py-3.5 text-base font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
+                  className="focus-on-dark inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg border-[1.5px] border-white bg-action-primary px-6 py-3.5 text-base font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
                 >
                   <span>Start a new request</span>
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
@@ -241,7 +241,7 @@ export default function HomePage() {
               </p>
               <p className="mt-2 text-base font-semibold text-text-primary">What it costs</p>
               <p className="mx-auto mt-1 max-w-xs text-sm text-text-secondary">
-                Branch pickup from ₱300.00; home delivery &amp; e-certificate from ₱365.00.
+                Pickup from ₱300.00, delivery/e-certificate from ₱365.00.
               </p>
             </div>
 
@@ -284,12 +284,16 @@ export default function HomePage() {
                   <h3 className="font-heading text-[22px] font-bold uppercase leading-7 text-text-primary md:text-2xl">
                     {cert.name}
                   </h3>
-                  <p className="mt-1.5 text-sm font-semibold text-text-primary">
-                    From ₱{cert.pickupFee}.00
-                  </p>
-                  <p className="mt-0.5 text-xs text-text-secondary">
-                    Branch pickup · ₱{cert.deliveryFee}.00 delivery
-                  </p>
+                  <dl className="mt-2 space-y-0.5 text-xs">
+                    <div className="flex gap-1">
+                      <dt className="text-text-secondary">Branch pickup:</dt>
+                      <dd className="font-semibold text-text-primary">₱{cert.pickupFee}.00</dd>
+                    </div>
+                    <div className="flex gap-1">
+                      <dt className="text-text-secondary">Home delivery:</dt>
+                      <dd className="font-semibold text-text-primary">₱{cert.deliveryFee}.00</dd>
+                    </div>
+                  </dl>
                   <p className="mt-3 text-sm leading-relaxed text-text-secondary">
                     {cert.description}
                   </p>
