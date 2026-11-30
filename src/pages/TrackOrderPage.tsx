@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Clock, FileText, Package, Search } from 'lucide-react';
 import Layout from '../components/Layout';
@@ -32,6 +32,7 @@ export default function TrackOrderPage() {
   const [validationError, setValidationError] = useState<string>('');
   const [matchedOrder, setMatchedOrder] = useState<SubmittedOrder | null>(null);
   const [recentOrders, setRecentOrders] = useState<SubmittedOrder[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const lookupOrder = useCallback(
     (rawRef: string): SubmittedOrder | null => {
@@ -75,6 +76,7 @@ export default function TrackOrderPage() {
       setSearchedRef('');
       setHasSearched(false);
       setMatchedOrder(null);
+      inputRef.current?.focus();
       return;
     }
 
@@ -129,6 +131,7 @@ export default function TrackOrderPage() {
             </label>
             <div className="mt-2 flex flex-col gap-3 sm:flex-row">
               <input
+                ref={inputRef}
                 id="tracking-ref-input"
                 type="text"
                 value={query}
@@ -211,8 +214,8 @@ export default function TrackOrderPage() {
           >
             <div className="flex items-start gap-3">
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-              <div>
-                <h2 className="font-heading text-base font-bold">
+              <div className="min-w-0 flex-1">
+                <h2 className="break-words font-heading text-base font-bold">
                   No order found for &ldquo;{searchedRef}&rdquo;
                 </h2>
                 <p className="mt-1 leading-relaxed">
@@ -288,12 +291,14 @@ export default function TrackOrderPage() {
                   <dd className="text-xs text-text-secondary">{matchedOrder.estimatedDelivery}</dd>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <dt className="text-xs text-text-secondary">Contact Details</dt>
-                  <dd className="mt-1 font-semibold text-text-primary">
+                  <dd className="mt-1 break-words font-semibold text-text-primary">
                     {matchedOrder.contactEmail}
                   </dd>
-                  <dd className="text-xs text-text-secondary">{matchedOrder.contactMobile}</dd>
+                  <dd className="break-words text-xs text-text-secondary">
+                    {matchedOrder.contactMobile}
+                  </dd>
                 </div>
               </dl>
             </section>

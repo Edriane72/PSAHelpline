@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, HelpCircle, Phone, Search, X } from 'lucide-react';
 import Layout from '../components/Layout';
@@ -11,6 +11,7 @@ export default function HelpFaqsPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<SelectedCategory>('All');
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const filteredFaqs = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -31,6 +32,7 @@ export default function HelpFaqsPage() {
   const handleClearFilters = () => {
     setSearchQuery('');
     setSelectedCategory('All');
+    searchInputRef.current?.focus();
   };
 
   const categories: SelectedCategory[] = ['All', ...FAQ_CATEGORIES];
@@ -63,6 +65,7 @@ export default function HelpFaqsPage() {
                 aria-hidden="true"
               />
               <input
+                ref={searchInputRef}
                 id="faq-search-input"
                 type="search"
                 value={searchQuery}
@@ -73,7 +76,10 @@ export default function HelpFaqsPage() {
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
+                  onClick={() => {
+                    setSearchQuery('');
+                    searchInputRef.current?.focus();
+                  }}
                   aria-label="Clear search query"
                   className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-tint hover:text-text-primary"
                 >
@@ -182,16 +188,15 @@ export default function HelpFaqsPage() {
                       />
                     </button>
                   </h2>
-                  {isOpen && (
-                    <div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={triggerId}
-                      className="px-6 pb-5 text-base leading-6 text-text-secondary"
-                    >
-                      {faq.answer}
-                    </div>
-                  )}
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    hidden={!isOpen}
+                    className="px-6 pb-5 text-base leading-6 text-text-secondary"
+                  >
+                    {faq.answer}
+                  </div>
                 </div>
               );
             })}

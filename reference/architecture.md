@@ -86,7 +86,7 @@ PSAHelpline/
 ## 3. State Management & Data Contracts
 
 ### 3.1 Client-Side State & Persistence
-- **Active Wizard Draft (In-Memory Only):** Held inside `OrderContext` via `useState<OrderDraft>` with a simple `updateOrder(patch)` helper and `resetOrder()`. Call `resetOrder()` on `/order` mount (before applying any `?doc=` pre-selection), on `Save and Exit`, and immediately after saving a `SubmittedOrder` (holding `submittedOrder` in `OrderFlowPage` local state to render `step 9`) so sequential usability tasks (`T1` → `T2` → `T3`) always start clean.
+- **Active Wizard Draft (In-Memory Only):** Held inside `OrderContext` via `useState<OrderDraft>` with a simple `updateOrder(patch)` helper and `resetOrder()`. Call `resetOrder()` on `/order` mount (before applying any `?doc=` pre-selection), on `Exit request`, and immediately after saving a `SubmittedOrder` (holding `submittedOrder` in `OrderFlowPage` local state to render `step 9`) so sequential usability tasks (`T1` → `T2` → `T3`) always start clean.
 - **Submitted Orders (`localStorage` key: `psa_submitted_orders_v1`):** On simulated payment completion, the order is appended to `localStorage` via a ~10-line helper inside `OrderContext.tsx`. `TrackOrderPage` checks `localStorage` submitted orders first, then falls back to `SEED_ORDERS` in `src/mockData.ts`.
 - **Inline Simulations:** Compute `totalAmount = unitPrice * copies` inline (3 lines) and use a direct `setTimeout(..., 600)` inside the Identity Verification and Payment submit handlers for loading feedback.
 
@@ -245,7 +245,7 @@ For any matched `SubmittedOrder`, render each stage using simple index compariso
 Follow these phases in strict order and verify each gate before advancing:
 
 - **Day 1 (Phase 1) — Scaffold, Data Contracts & Homepage**
-  - Scaffold Vite + React + TypeScript + Tailwind CSS (`react-router-dom`, `lucide-react`, `Inter`, `blue-700`/`blue-800` tokens) and add `original assets/` to `.gitignore`.
+  - Scaffold Vite + React + TypeScript + Tailwind CSS (`react-router-dom`, `lucide-react`, `Figtree`/`Instrument Sans`, green `action-primary` + scoped homepage `brand-blue` CTA tokens) and add `original assets/` to `.gitignore`.
   - Implement `src/types.ts`, `src/mockData.ts`, `src/components/Layout.tsx`, `src/components/DocumentModal.tsx`, and `src/pages/HomePage.tsx`.
   - *Gate:* `npx tsc --noEmit` passes with 0 errors; Homepage renders all 8 wireframe sections with working anchors and document detail modal.
 - **Day 2 (Phase 2) — Core Ordering Wizard & Confirmation**
