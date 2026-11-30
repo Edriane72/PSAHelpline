@@ -160,7 +160,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
               <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-text-primary">
                 Quick Links
               </h2>
-              <ul className="mt-2 text-sm text-text-secondary">
+              <ul className="mt-2 text-sm text-text-secondary lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-3 lg:gap-x-4">
                 <li>
                   <Link
                     to="/order"
@@ -191,6 +191,22 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                     className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Help Center &amp; FAQs
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/user-agreement"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                  >
+                    User Agreement
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/privacy-policy"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                  >
+                    Privacy Policy
                   </Link>
                 </li>
               </ul>
