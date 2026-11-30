@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, Phone, ShieldCheck, X } from 'lucide-react';
 import psaHelplineLogo from '../assets/branding/psahelpline-logo.svg';
@@ -17,8 +17,12 @@ const NAV_ITEMS = [
 ] as const;
 
 export default function Layout({ children, headerVariant = 'utility' }: LayoutProps) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname, hash]);
 
   const isHero = headerVariant === 'hero';
 
@@ -41,20 +45,20 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
         <div className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link
             to="/"
-            className={`flex min-h-[44px] items-center gap-2.5 text-lg font-bold tracking-tight ${
+            onClick={() => setMobileMenuOpen(false)}
+            className={`inline-flex min-h-[44px] items-center rounded-lg py-1 ${
               isHero
-                ? 'focus-on-dark text-text-on-dark hover:opacity-90'
-                : 'text-text-primary hover:text-action-primary'
+                ? 'focus-on-dark hover:opacity-90'
+                : 'hover:opacity-85'
             }`}
           >
             <img
               src={psaHelplineLogo}
-              alt=""
-              className="h-9 w-9 shrink-0 rounded-full bg-white p-0.5"
+              alt="PSAHelpline.ph"
+              className={`h-7 w-auto shrink-0 sm:h-8 ${
+                isHero ? 'brightness-0 invert' : 'brightness-0'
+              }`}
             />
-            <span className="font-heading text-xl font-bold">
-              PSAHelpline<span className={isHero ? 'text-text-on-dark' : 'text-brand-green'}>.ph</span>
-            </span>
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">

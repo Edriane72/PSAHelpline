@@ -59,6 +59,7 @@ const PROCESS_STEPS = [
 export default function HomePage() {
   const { hash, key } = useLocation();
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateOption | null>(null);
+  const [modalTrigger, setModalTrigger] = useState<HTMLElement | null>(null);
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
   useEffect(() => {
@@ -66,7 +67,12 @@ export default function HomePage() {
     const targetId = hash.replace('#', '');
     const element = document.getElementById(targetId);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      element.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      element.focus({ preventScroll: true });
     }
   }, [hash, key]);
 
@@ -74,7 +80,7 @@ export default function HomePage() {
 
   return (
     <Layout headerVariant="hero">
-      {/* 1. Hero Section — Figma parity with accessible #426E0A text backing */}
+      {/* 1. Hero Section — Figma parity with accessible #426E0A text backing & reserved artwork column */}
       <section className="relative overflow-hidden bg-gradient-to-b from-hero-green-start to-hero-green-end text-text-on-dark">
         {/* Protective readable backing under white copy while preserving bright green-to-lime right side */}
         <div
@@ -82,54 +88,59 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-hero-text-backing via-hero-text-backing/95 to-hero-text-backing/30 lg:to-transparent"
         />
 
-        <div className="relative mx-auto max-w-site px-4 py-14 sm:px-6 md:py-20 lg:py-24">
-          <div className="max-w-2xl">
-            <h1 className="font-heading text-4xl font-bold leading-tight tracking-tight text-text-on-dark sm:text-5xl lg:text-[60px] lg:leading-[66px]">
-              Request a PSA certificate online
-            </h1>
+        <div className="relative mx-auto max-w-site px-4 pt-14 sm:px-6 md:pt-20 lg:pt-24">
+          <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_480px]">
+            <div className="relative z-10 pb-14 md:pb-20 lg:pb-24">
+              <h1 className="font-heading text-4xl font-bold leading-tight tracking-tight text-text-on-dark sm:text-5xl lg:text-[60px] lg:leading-[66px]">
+                Request a PSA certificate online
+              </h1>
 
-            <p className="mt-4 max-w-xl text-lg font-medium leading-7 text-text-on-dark sm:text-2xl sm:leading-8">
-              Order a{' '}
-              <span className="underline decoration-white/75 underline-offset-4">Birth</span>,{' '}
-              <span className="underline decoration-white/75 underline-offset-4">Marriage</span>,{' '}
-              <span className="underline decoration-white/75 underline-offset-4">Death</span>,{' '}
-              <span className="underline decoration-white/75 underline-offset-4">CENOMAR</span>, or{' '}
-              <span className="underline decoration-white/75 underline-offset-4">CENODEATH</span>{' '}
-              certificate for home delivery, branch pickup, or digital access.
-            </p>
+              <p className="mt-4 max-w-xl text-lg font-medium leading-7 text-text-on-dark sm:text-2xl sm:leading-8">
+                Order a{' '}
+                <span className="underline decoration-white/75 underline-offset-4">Birth</span>,{' '}
+                <span className="underline decoration-white/75 underline-offset-4">Marriage</span>,{' '}
+                <span className="underline decoration-white/75 underline-offset-4">Death</span>,{' '}
+                <span className="underline decoration-white/75 underline-offset-4">CENOMAR</span>, or{' '}
+                <span className="underline decoration-white/75 underline-offset-4">CENODEATH</span>{' '}
+                certificate for home delivery, branch pickup, or digital access.
+              </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/order"
-                className="focus-on-dark inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg bg-action-primary px-6 py-3.5 text-base font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
-              >
-                <span>Start a new request</span>
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Link>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/order"
+                  className="focus-on-dark inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg bg-action-primary px-6 py-3.5 text-base font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
+                >
+                  <span>Start a new request</span>
+                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </Link>
 
-              <Link
-                to="/track"
-                className="focus-on-dark inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg border border-white/80 bg-surface-card px-6 py-3.5 text-base font-semibold text-action-primary transition-colors hover:bg-surface-tint"
-              >
-                <Search className="h-4 w-4" aria-hidden="true" />
-                <span>Track an application</span>
-              </Link>
+                <Link
+                  to="/track"
+                  className="focus-on-dark inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg border border-white/80 bg-surface-card px-6 py-3.5 text-base font-semibold text-action-primary transition-colors hover:bg-surface-tint"
+                >
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                  <span>Track an application</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Dedicated right column for certificate fan artwork (cropped cleanly at bottom, never covers text) */}
+            <div className="hidden self-end lg:block" aria-hidden="true">
+              <img
+                src={certificateFanImg}
+                alt=""
+                className="-mb-6 ml-auto w-full max-w-[480px] select-none drop-shadow-md"
+              />
             </div>
           </div>
         </div>
-
-        {/* Lower-right certificate fan artwork (cropped cleanly at hero boundary, hidden on compact widths) */}
-        <img
-          src={certificateFanImg}
-          alt=""
-          className="pointer-events-none absolute -bottom-6 right-4 hidden w-[360px] select-none drop-shadow-md md:block lg:right-8 lg:w-[460px] xl:w-[520px]"
-        />
       </section>
 
       {/* 2. Before You Start — Open white readiness strip (Figma parity) */}
       <section
         id="before-you-start"
-        className="scroll-mt-20 border-b border-border-subtle bg-surface-page py-12 md:py-20"
+        tabIndex={-1}
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-page py-12 focus:outline-none md:py-20"
       >
         <div className="mx-auto max-w-site px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
@@ -178,7 +189,8 @@ export default function HomePage() {
       {/* 3. Choose a Document — Pale green tint + 5 illustrated cards (3 top, 2 centered bottom) */}
       <section
         id="documents"
-        className="scroll-mt-20 border-b border-border-subtle bg-surface-tint py-12 md:py-20"
+        tabIndex={-1}
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-tint py-12 focus:outline-none md:py-20"
       >
         <div className="mx-auto max-w-site px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
@@ -222,7 +234,10 @@ export default function HomePage() {
                   <button
                     type="button"
                     aria-label={`View details for ${cert.name}`}
-                    onClick={() => setSelectedCertificate(cert)}
+                    onClick={(event) => {
+                      setModalTrigger(event.currentTarget);
+                      setSelectedCertificate(cert);
+                    }}
                     className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-tint"
                   >
                     View Details
@@ -241,7 +256,11 @@ export default function HomePage() {
       </section>
 
       {/* 4. Receiving Options (Restyled in Slice D3) */}
-      <section id="receiving" className="scroll-mt-20 border-b border-border-subtle bg-surface-subtle">
+      <section
+        id="receiving"
+        tabIndex={-1}
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-subtle focus:outline-none"
+      >
         <div className="mx-auto max-w-5xl px-6 py-14">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold tracking-tight text-text-primary">
@@ -253,14 +272,31 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-8 overflow-x-auto rounded-xl border border-border-subtle bg-surface-card shadow-sm">
+          <p className="mt-6 text-xs font-medium text-text-secondary md:hidden">
+            Scroll horizontally to view all comparison columns.
+          </p>
+
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Receiving options comparison table"
+            className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface-card shadow-sm md:mt-8"
+          >
             <table className="w-full min-w-[600px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-border-subtle bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-text-secondary">
-                  <th className="px-5 py-3.5">Option</th>
-                  <th className="px-5 py-3.5">Typical Time</th>
-                  <th className="px-5 py-3.5">Availability</th>
-                  <th className="px-5 py-3.5">Important Detail</th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Option
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Typical Time
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Availability
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Important Detail
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle">
@@ -271,7 +307,9 @@ export default function HomePage() {
                       option.id === 'international' ? 'bg-status-warning-bg' : 'bg-surface-card'
                     }
                   >
-                    <td className="px-5 py-4 font-semibold text-text-primary">{option.label}</td>
+                    <th scope="row" className="px-5 py-4 font-semibold text-text-primary">
+                      {option.label}
+                    </th>
                     <td className="px-5 py-4 text-text-secondary">{option.typicalTime}</td>
                     <td className="px-5 py-4 text-text-secondary">{option.availability}</td>
                     <td className="px-5 py-4">
@@ -396,7 +434,11 @@ export default function HomePage() {
       </section>
 
       {/* 7. FAQ Preview (Restyled in Slice D3) */}
-      <section id="faqs" className="scroll-mt-20 border-b border-border-subtle bg-surface-page">
+      <section
+        id="faqs"
+        tabIndex={-1}
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-page focus:outline-none"
+      >
         <div className="mx-auto max-w-5xl px-6 py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -460,7 +502,11 @@ export default function HomePage() {
       </section>
 
       {/* 8. Need Help? (Restyled in Slice D3) */}
-      <section id="need-help" className="scroll-mt-20 bg-surface-subtle">
+      <section
+        id="need-help"
+        tabIndex={-1}
+        className="scroll-mt-20 bg-surface-subtle focus:outline-none"
+      >
         <div className="mx-auto max-w-5xl px-6 py-14">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold tracking-tight text-text-primary">Need help?</h2>
@@ -526,6 +572,7 @@ export default function HomePage() {
 
       <DocumentModal
         certificate={selectedCertificate}
+        triggerElement={modalTrigger}
         onClose={() => setSelectedCertificate(null)}
       />
     </Layout>
