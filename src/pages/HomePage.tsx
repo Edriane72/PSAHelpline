@@ -1,127 +1,65 @@
 import { useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Search } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  HelpCircle,
+  Lock,
+  Phone,
+  Search,
+} from 'lucide-react';
+import Layout from '../components/Layout';
 import DocumentModal from '../components/DocumentModal';
-import wordmark from '../assets/branding/psahelpline-logo.svg';
-import certificateFan from '../assets/illustrations/Certificate_Fan.png';
+import { CERTIFICATE_OPTIONS, FAQ_ITEMS, RECEIVING_OPTIONS } from '../mockData';
+import type { CertificateOption, CertificateType } from '../types';
+import certificateFanImg from '../assets/illustrations/Certificate_Fan.sanitized.png';
 import birthIllustration from '../assets/illustrations/birth-certificate.svg';
 import marriageIllustration from '../assets/illustrations/marriage-certificate.svg';
 import deathIllustration from '../assets/illustrations/death-certificate.svg';
 import cenomarIllustration from '../assets/illustrations/cenomar.svg';
 import cenodeathIllustration from '../assets/illustrations/cenodeath.svg';
-import { CERTIFICATE_OPTIONS, FAQ_ITEMS, RECEIVING_OPTIONS } from '../mockData';
-import type { CertificateOption } from '../types';
-import HomeHeader from './HomeHeader';
-import './homepage.css';
 
-const CERTIFICATE_CARDS: Record<CertificateOption['id'], { illustration: string; description: string }> = {
-  birth: {
-    illustration: birthIllustration,
-    description: 'Official record of birth for school, employment, passport, or government IDs.',
-  },
-  marriage: {
-    illustration: marriageIllustration,
-    description: 'Official proof of marriage for spousal benefits, passport updates, or legal filings.',
-  },
-  death: {
-    illustration: deathIllustration,
-    description: 'Official record of death for insurance claims, estate settlement, or memorial benefits.',
-  },
-  cenomar: {
-    illustration: cenomarIllustration,
-    description: 'Certificate of No Marriage Record confirming you have no registered marriage on file.',
-  },
-  cenodeath: {
-    illustration: cenodeathIllustration,
-    description: 'Advisory on Deaths confirming whether a person has a registered death on file.',
-  },
+const CERTIFICATE_ILLUSTRATIONS: Record<CertificateType, string> = {
+  birth: birthIllustration,
+  marriage: marriageIllustration,
+  death: deathIllustration,
+  cenomar: cenomarIllustration,
+  cenodeath: cenodeathIllustration,
 };
-
-const pickupFees = CERTIFICATE_OPTIONS.map((certificate) => certificate.pickupFee);
-const supportPhone = '(02) 8737-1111';
-const supportTel = 'tel:+63287371111';
-const supportHours = 'Monday to Saturday, 8:00 AM – 5:00 PM';
 
 const PROCESS_STEPS = [
   {
     number: 1,
     title: 'Select your document',
-    description: 'Choose a certificate, check your eligibility, and select a receiving option.',
+    description:
+      'Choose the PSA certificate you need, confirm eligibility, and pick a receiving option.',
   },
   {
     number: 2,
-    title: 'Enter your details',
-    description: 'Provide the certificate owner’s information and your contact and delivery details.',
+    title: 'Complete your information',
+    description:
+      'Fill out clearly marked required fields for the certificate owner and delivery details.',
   },
   {
     number: 3,
     title: 'Review and pay',
-    description: 'Check your details, then choose an online or over-the-counter payment method.',
+    description:
+      'Check every detail, edit any step if needed, and pay via GCash, Maya, Card, or Cash OTC.',
   },
   {
     number: 4,
     title: 'Track and receive',
-    description: 'Use your reference number to check delivery or pickup status.',
+    description:
+      'Monitor your Reference Number online until your PSA certificate is delivered or ready.',
   },
 ];
-
-function HomePageLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-blue-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
-      >
-        Skip to main content
-      </a>
-      <HomeHeader />
-      <main id="main-content" className="flex-1">
-        {children}
-      </main>
-      <footer className="home-footer">
-        <div className="home-container">
-          <div className="home-footer-grid">
-            <div>
-              <Link to="/" className="home-brand">
-                <img
-                  src={wordmark}
-                  className="home-brand-wordmark"
-                  alt="PSAHelpline.ph home"
-                  width="800"
-                  height="134"
-                />
-              </Link>
-              <p>Operated by Pilipinas Teleserv, an authorized PSA service provider.</p>
-            </div>
-            <nav aria-labelledby="home-footer-links">
-              <h2 id="home-footer-links">Quick links</h2>
-              <ul role="list">
-                <li><Link to="/order">Start a new request</Link></li>
-                <li><Link to="/track">Track an application</Link></li>
-                <li><Link to="/#receiving">Fees &amp; receiving options</Link></li>
-                <li><Link to="/faqs">Help Center &amp; FAQs</Link></li>
-              </ul>
-            </nav>
-            <div>
-              <h2>Customer support</h2>
-              <a href={supportTel}>{supportPhone}</a>
-              <p>{supportHours}</p>
-            </div>
-          </div>
-          <p className="home-footer-disclosure">
-            COMP 013 HCI Redesign Prototype. This simulation does not process real personal data
-            or payments.
-          </p>
-        </div>
-      </footer>
-    </div>
-  );
-}
 
 export default function HomePage() {
   const { hash, key } = useLocation();
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateOption | null>(null);
+  const [modalTrigger, setModalTrigger] = useState<HTMLElement | null>(null);
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
   useEffect(() => {
@@ -129,308 +67,504 @@ export default function HomePage() {
     const targetId = hash.replace('#', '');
     const element = document.getElementById(targetId);
     if (element) {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      element.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
       element.focus({ preventScroll: true });
-      element.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
     }
   }, [hash, key]);
 
   const previewFaqs = FAQ_ITEMS.slice(0, 5);
 
   return (
-    <HomePageLayout>
-      {/* 1. Hero Section */}
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-container home-hero-content">
-          <h1 id="home-title">Request a PSA certificate online</h1>
-          <div className="home-hero-copy">
-            <p className="home-intro">
-              Order a <Link to="/#document-birth">Birth</Link>,{' '}
-              <Link to="/#document-marriage">Marriage</Link>,{' '}
-              <Link to="/#document-death">Death</Link>,{' '}
-              <Link to="/#document-cenomar">CENOMAR</Link>, or{' '}
-              <Link to="/#document-cenodeath">CENODEATH</Link> certificate for home delivery,
-              branch pickup, or digital access.
-            </p>
-            <div className="home-hero-actions">
-              <Link to="/order" className="home-button home-button-primary">
-                <span>Start a new request</span>
-                <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-              <Link to="/track" className="home-button home-hero-track">
-                <Search size={20} aria-hidden="true" />
-                <span>Track an application</span>
-              </Link>
+    <Layout headerVariant="hero">
+      {/* 1. Hero Section — Figma parity with accessible #426E0A text backing & reserved artwork column */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-hero-green-start to-hero-green-end text-text-on-dark">
+        {/* Protective readable backing under white copy while preserving bright green-to-lime right side */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-hero-text-backing via-hero-text-backing/95 to-hero-text-backing/30 lg:to-transparent"
+        />
+
+        <div className="relative mx-auto max-w-site px-4 pt-14 sm:px-6 md:pt-20 lg:pt-24">
+          <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_480px]">
+            <div className="relative z-10 pb-14 md:pb-20 lg:pb-24">
+              <h1 className="font-heading text-4xl font-bold leading-tight tracking-tight text-text-on-dark sm:text-5xl lg:text-[60px] lg:leading-[66px]">
+                Request a PSA certificate online
+              </h1>
+
+              <p className="mt-4 max-w-xl text-lg font-medium leading-7 text-text-on-dark sm:text-2xl sm:leading-8">
+                Order a{' '}
+                <span className="underline decoration-white/75 underline-offset-4">Birth</span>,{' '}
+                <span className="underline decoration-white/75 underline-offset-4">Marriage</span>,{' '}
+                <span className="underline decoration-white/75 underline-offset-4">Death</span>,{' '}
+                <span className="underline decoration-white/75 underline-offset-4">CENOMAR</span>, or{' '}
+                <span className="underline decoration-white/75 underline-offset-4">CENODEATH</span>{' '}
+                certificate for home delivery, branch pickup, or digital access.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/order"
+                  className="focus-on-dark inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg bg-action-primary px-6 py-3.5 text-base font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
+                >
+                  <span>Start a new request</span>
+                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  to="/track"
+                  className="focus-on-dark inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg border border-white/80 bg-surface-card px-6 py-3.5 text-base font-semibold text-action-primary transition-colors hover:bg-surface-tint"
+                >
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                  <span>Track an application</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Dedicated right column for certificate fan artwork (cropped cleanly at bottom, never covers text) */}
+            <div className="hidden self-end lg:block" aria-hidden="true">
+              <img
+                src={certificateFanImg}
+                alt=""
+                className="-mb-6 ml-auto w-full max-w-[480px] select-none drop-shadow-md"
+              />
             </div>
           </div>
-          <div className="home-hero-art">
-            <img src={certificateFan} alt="" width="1207" height="1234" />
+        </div>
+      </section>
+
+      {/* 2. Before You Start — Open white readiness strip (Figma parity) */}
+      <section
+        id="before-you-start"
+        tabIndex={-1}
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-page py-12 focus:outline-none md:py-20"
+      >
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-[28px] font-bold uppercase leading-9 tracking-tight text-text-primary md:text-[40px] md:leading-[48px]">
+              Before you start
+            </h2>
+            <p className="mt-2 text-base font-medium text-text-secondary md:text-lg">
+              Check these details before beginning your PSA request.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-8 text-center md:mt-12 md:grid-cols-3 md:gap-10">
+            <div>
+              <p className="font-heading text-[28px] font-bold leading-9 text-brand-green md:text-[40px] md:leading-[48px]">
+                18+ and authorized
+              </p>
+              <p className="mt-2 text-base font-semibold text-text-primary">Who may request</p>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-text-secondary">
+                Document owner, immediate family, or authorized representative with 1 valid ID.
+              </p>
+            </div>
+
+            <div>
+              <p className="font-heading text-[28px] font-bold leading-9 text-brand-green md:text-[40px] md:leading-[48px]">
+                From ₱300.00
+              </p>
+              <p className="mt-2 text-base font-semibold text-text-primary">What it costs</p>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-text-secondary">
+                Branch pickup from ₱300.00; home delivery &amp; e-certificate from ₱365.00.
+              </p>
+            </div>
+
+            <div>
+              <p className="font-heading text-[28px] font-bold leading-9 text-brand-green md:text-[40px] md:leading-[48px]">
+                3–8 working days
+              </p>
+              <p className="mt-2 text-base font-semibold text-text-primary">Processing time</p>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-text-secondary">
+                Estimated delivery after PSA releases your record; manual review may take longer.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Before You Start */}
-      <section
-        id="before-you-start"
-        className="home-section home-readiness"
-        aria-labelledby="home-readiness-title"
-        tabIndex={-1}
-      >
-        <div className="home-container">
-          <h2 id="home-readiness-title">Before you start</h2>
-          <p className="home-intro">Check these details before beginning your PSA request.</p>
-
-          <ul className="home-readiness-facts" role="list">
-            <li>
-              <h3>18+ and authorized</h3>
-              <p className="home-fact-label">Who may request</p>
-            </li>
-            <li>
-              <h3>From ₱{Math.min(...pickupFees).toFixed(2)}</h3>
-              <p className="home-fact-label">What it costs</p>
-            </li>
-            <li>
-              <h3>3–8 working days</h3>
-              <p className="home-fact-label">Typical processing time</p>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* 3. Choose a Document */}
+      {/* 3. Choose a Document — Pale green tint + 5 illustrated cards (3 top, 2 centered bottom) */}
       <section
         id="documents"
-        className="home-section home-documents"
-        aria-labelledby="home-documents-title"
         tabIndex={-1}
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-tint py-12 focus:outline-none md:py-20"
       >
-        <div className="home-container">
-          <h2 id="home-documents-title">Choose a document</h2>
-          <p className="home-intro">
-            Select a document to review its requirements, fees, and receiving options.
-          </p>
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-[28px] font-bold uppercase leading-9 tracking-tight text-text-primary md:text-[40px] md:leading-[48px]">
+              Choose a document
+            </h2>
+            <p className="mt-2 text-base font-medium text-text-secondary md:text-lg">
+              Select a document to view its requirements and available fulfillment options.
+            </p>
+          </div>
 
-          <div className="home-document-grid">
+          <div className="mx-auto mt-10 flex max-w-[1140px] flex-wrap justify-center gap-6 md:mt-12 lg:gap-10">
             {CERTIFICATE_OPTIONS.map((cert) => (
               <article
                 key={cert.id}
-                id={`document-${cert.id}`}
-                className="home-document-card"
-                aria-labelledby={`document-title-${cert.id}`}
-                tabIndex={-1}
+                className="relative flex w-full flex-col justify-between overflow-hidden rounded-xl border-2 border-border-brand bg-surface-card p-6 sm:w-[calc(50%-12px)] lg:w-[340px]"
               >
-                <div className="home-document-copy">
-                  <h3 id={`document-title-${cert.id}`}>{cert.name}</h3>
-                  <p className="home-document-price">From ₱{cert.pickupFee.toFixed(2)}</p>
-                  <p className="home-document-description">{CERTIFICATE_CARDS[cert.id].description}</p>
+                <div className="pr-24 sm:pr-28">
+                  <h3 className="font-heading text-[22px] font-bold uppercase leading-7 text-text-primary md:text-2xl">
+                    {cert.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm font-semibold text-text-primary">
+                    From ₱{cert.pickupFee}.00
+                  </p>
+                  <p className="mt-0.5 text-xs text-text-secondary">
+                    Branch pickup · ₱{cert.deliveryFee}.00 delivery
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+                    {cert.description}
+                  </p>
                 </div>
 
-                <div className="home-document-actions">
+                <div className="relative z-10 mt-6 flex w-[148px] flex-col gap-2.5">
                   <Link
                     to={`/order?doc=${cert.id}`}
-                    className="home-button home-button-primary"
                     aria-label={`Request ${cert.name}`}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action-primary px-4 py-2.5 text-sm font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
                   >
                     Request
                   </Link>
                   <button
                     type="button"
-                    onClick={() => setSelectedCertificate(cert)}
-                    className="home-button home-button-secondary"
                     aria-label={`View details for ${cert.name}`}
+                    onClick={(event) => {
+                      setModalTrigger(event.currentTarget);
+                      setSelectedCertificate(cert);
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-tint"
                   >
                     View Details
                   </button>
                 </div>
-                <img src={CERTIFICATE_CARDS[cert.id].illustration} alt="" className="home-document-art" />
+
+                <img
+                  src={CERTIFICATE_ILLUSTRATIONS[cert.id]}
+                  alt=""
+                  className="pointer-events-none absolute -bottom-3 right-3 w-28 rotate-3 select-none rounded shadow-artwork sm:w-32"
+                />
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. Receiving Options */}
+      {/* 4. Receiving Options (Restyled in Slice D3) */}
       <section
         id="receiving"
-        className="home-section home-lower"
-        aria-labelledby="home-receiving-title"
         tabIndex={-1}
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-subtle focus:outline-none"
       >
-        <div className="home-container">
-          <h2 id="home-receiving-title">Receiving options</h2>
-          <p id="home-receiving-intro" className="home-intro">
-            Compare delivery, pickup, and digital options. Home delivery estimates start after
-            PSA release.
+        <div className="mx-auto max-w-5xl px-6 py-14">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold tracking-tight text-text-primary">
+              Receiving options
+            </h2>
+            <p className="mt-1.5 text-sm text-text-secondary">
+              Compare availability, typical timelines, and courier responsibilities before starting
+              your request.
+            </p>
+          </div>
+
+          <p className="mt-6 text-xs font-medium text-text-secondary md:hidden">
+            Scroll horizontally to view all comparison columns.
           </p>
 
-          <div className="home-lower-content">
-            <p className="home-receiving-hint">Scroll horizontally to see all columns.</p>
-            <div
-              className="home-receiving-scroll"
-              role="region"
-              aria-label="Receiving options comparison"
-              tabIndex={0}
-            >
-              <table
-                className="home-receiving-table"
-                aria-labelledby="home-receiving-title"
-                aria-describedby="home-receiving-intro"
-              >
-                <thead>
-                  <tr>
-                    <th scope="col">Receiving option</th>
-                    <th scope="col">Typical time</th>
-                    <th scope="col">Availability</th>
-                    <th scope="col">What to know</th>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Receiving options comparison table"
+            className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface-card shadow-sm md:mt-8"
+          >
+            <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                  <th scope="col" className="px-5 py-3.5">
+                    Option
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Typical Time
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Availability
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Important Detail
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle">
+                {RECEIVING_OPTIONS.map((option) => (
+                  <tr
+                    key={option.id}
+                    className={
+                      option.id === 'international' ? 'bg-status-warning-bg' : 'bg-surface-card'
+                    }
+                  >
+                    <th scope="row" className="px-5 py-4 font-semibold text-text-primary">
+                      {option.label}
+                    </th>
+                    <td className="px-5 py-4 text-text-secondary">{option.typicalTime}</td>
+                    <td className="px-5 py-4 text-text-secondary">{option.availability}</td>
+                    <td className="px-5 py-4">
+                      {option.id === 'international' ? (
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-status-warning-text">
+                          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{option.importantDetail}</span>
+                        </span>
+                      ) : (
+                        <span className="text-text-secondary">{option.importantDetail}</span>
+                      )}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {RECEIVING_OPTIONS.map((option) => (
-                    <tr key={option.id}>
-                      <th scope="row">{option.label}</th>
-                      <td>{option.typicalTime}</td>
-                      <td>{option.availability}</td>
-                      <td className={option.id === 'international' ? 'home-receiving-condition' : undefined}>
-                        {option.importantDetail}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-300 bg-status-warning-bg p-4 text-sm text-status-warning-text">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">Ordering from outside the Philippines?</p>
+              <p className="mt-0.5">
+                International courier shipping is <strong>not included</strong> in PSAHelpline
+                checkout fees. You must book and pay for your own international courier (such as
+                DHL, FedEx, or LBC) to pick up and ship your certificate abroad.
+              </p>
             </div>
           </div>
 
-          <Link to="/order" className="home-button home-button-primary home-lower-action">
-            Start a request
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          <div className="mt-6">
+            <Link
+              to="/order"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-action-primary hover:underline"
+            >
+              <span>Ready to continue? Start a request</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 5. How It Works */}
-      <section className="home-section home-lower home-lower-tint" aria-labelledby="home-process-title">
-        <div className="home-container">
-          <h2 id="home-process-title">How it works</h2>
+      {/* 5. How It Works (Restyled in Slice D3) */}
+      <section className="border-b border-border-subtle bg-surface-page">
+        <div className="mx-auto max-w-5xl px-6 py-14">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold tracking-tight text-text-primary">How it works</h2>
+            <p className="mt-1.5 text-sm text-text-secondary">
+              Request your PSA certificate in four straightforward steps.
+            </p>
+          </div>
 
-          <ol className="home-process-list home-lower-content" role="list">
-            {PROCESS_STEPS.map((step) => (
-              <li key={step.number}>
-                <span className="home-step-number" aria-hidden="true">{step.number}</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </li>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS_STEPS.map((item) => (
+              <div
+                key={item.number}
+                className="rounded-xl border border-border-subtle bg-surface-subtle p-5"
+              >
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-action-primary text-sm font-bold text-text-on-dark">
+                  {item.number}
+                </span>
+                <h3 className="mt-4 text-base font-bold text-text-primary">{item.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                  {item.description}
+                </p>
+              </div>
             ))}
-          </ol>
+          </div>
 
-          <div className="home-notice">
+          <div className="mt-6 rounded-xl border border-border-subtle bg-surface-subtle p-4 text-sm text-text-secondary">
             <p>
-              <strong>Processing delays.</strong> Identity verification, manual review of late
-              registrations or unclear records, and holidays can extend release times.
+              <strong className="text-text-primary">Processing &amp; delay notice:</strong> Some
+              requests require identity verification or additional manual review by the PSA (for
+              example, late registrations, blurred records, or national holidays), which may extend
+              release times.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 6. Authorized and Secure */}
-      <section className="home-section home-lower" aria-labelledby="home-trust-title">
-        <div className="home-container">
-          <h2 id="home-trust-title">Authorized and secure</h2>
+      {/* 6. Authorized and Secure (Restyled in Slice D3) */}
+      <section className="border-b border-border-subtle bg-surface-subtle">
+        <div className="mx-auto max-w-5xl px-6 py-14">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold tracking-tight text-text-primary">
+              Authorized and secure
+            </h2>
+            <p className="mt-1.5 text-sm text-text-secondary">
+              Know who is handling your civil registry request and how your personal details are
+              protected.
+            </p>
+          </div>
 
-          <div className="home-trust-grid home-lower-content">
-            <div>
-              <h3>Authorized PSA service</h3>
-              <p>
-                Pilipinas Teleserv operates PSAHelpline.ph with authorization from the Philippine
-                Statistics Authority to accept and deliver online civil registry requests.
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="rounded-xl border border-border-subtle bg-surface-card p-6">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-5 w-5 text-status-success-text" aria-hidden="true" />
+                <h3 className="text-base font-bold text-text-primary">Authorized PSA service</h3>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
+                PSAHelpline.ph is operated by <strong>Pilipinas Teleserv</strong>, a private
+                service provider officially authorized by the Philippine Statistics Authority (PSA)
+                to accept and deliver online civil registry requests.
               </p>
             </div>
-            <div>
-              <h3>Identity and eligibility checks</h3>
-              <p>
-                A valid government ID and identity verification help confirm that certificates go to
-                eligible requesters.
+
+            <div className="rounded-xl border border-border-subtle bg-surface-card p-6">
+              <div className="flex items-center gap-2.5">
+                <Lock className="h-5 w-5 text-action-primary" aria-hidden="true" />
+                <h3 className="text-base font-bold text-text-primary">
+                  Your information is protected
+                </h3>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
+                Identity checks and valid government ID requirements help ensure sensitive civil
+                registry certificates are released only to eligible owners and authorized
+                requesters.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 7. FAQ Preview */}
+      {/* 7. FAQ Preview (Restyled in Slice D3) */}
       <section
         id="faqs"
-        className="home-section home-lower home-lower-tint"
-        aria-labelledby="home-faq-title"
         tabIndex={-1}
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-page focus:outline-none"
       >
-        <div className="home-container">
-          <h2 id="home-faq-title">Frequently asked questions</h2>
+        <div className="mx-auto max-w-5xl px-6 py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-text-primary">
+                Frequently asked questions
+              </h2>
+              <p className="mt-1.5 text-sm text-text-secondary">
+                Quick answers about fees, cash payments, delivery timelines, and international
+                orders.
+              </p>
+            </div>
+            <Link
+              to="/faqs"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-action-primary hover:underline"
+            >
+              <span>View all FAQs</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
 
-          <div className="home-faq-list home-lower-content">
+          <div className="mt-8 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface-card">
             {previewFaqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
               const triggerId = `home-faq-trigger-${faq.id}`;
               const panelId = `home-faq-panel-${faq.id}`;
               return (
                 <div key={faq.id}>
-                  <h3>
+                  <h3 className="m-0">
                     <button
                       id={triggerId}
                       type="button"
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                      className="home-faq-trigger"
+                      className="flex min-h-[48px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-text-primary hover:bg-surface-tint"
                     >
                       <span>{faq.question}</span>
-                      <ChevronDown size={20} aria-hidden="true" />
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-text-secondary transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
                     </button>
                   </h3>
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={triggerId}
-                    className="home-faq-answer"
-                    hidden={!isOpen}
-                  >
-                    {faq.answer}
-                  </div>
+                  {isOpen && (
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      className="px-5 pb-4 text-base leading-relaxed text-text-secondary"
+                    >
+                      {faq.answer}
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
-
-          <Link to="/faqs" className="home-button home-button-secondary home-lower-action">
-            View all FAQs
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
         </div>
       </section>
 
-      {/* 8. Need Help? */}
+      {/* 8. Need Help? (Restyled in Slice D3) */}
       <section
         id="need-help"
-        className="home-section home-lower"
-        aria-labelledby="home-help-title"
         tabIndex={-1}
+        className="scroll-mt-20 bg-surface-subtle focus:outline-none"
       >
-        <div className="home-container">
-          <h2 id="home-help-title">Need help?</h2>
+        <div className="mx-auto max-w-5xl px-6 py-14">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold tracking-tight text-text-primary">Need help?</h2>
+            <p className="mt-1.5 text-sm text-text-secondary">
+              Check your order status, call customer support, or browse the Help Center.
+            </p>
+          </div>
 
-          <div className="home-help-grid home-lower-content">
-            <div className="home-help-card">
-              <h3>Track application</h3>
-              <p>Check your request status with your reference number.</p>
-              <Link to="/track" className="home-button home-button-primary">Check status</Link>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-card p-6">
+              <div>
+                <Search className="h-6 w-6 text-action-primary" aria-hidden="true" />
+                <h3 className="mt-4 text-base font-bold text-text-primary">Track application</h3>
+                <p className="mt-1.5 text-sm text-text-secondary">
+                  View the current processing or delivery stage of your PSA request using your
+                  Reference Number.
+                </p>
+              </div>
+              <Link
+                to="/track"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action-primary px-4 py-2.5 text-sm font-semibold text-text-on-dark hover:bg-action-primary-hover"
+              >
+                Check status
+              </Link>
             </div>
-            <div className="home-help-card">
-              <h3>Contact support</h3>
-              <p><strong>{supportPhone}</strong><br />{supportHours}</p>
-              <a href={supportTel} className="home-button home-button-secondary">Call hotline</a>
+
+            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-card p-6">
+              <div>
+                <Phone className="h-6 w-6 text-action-primary" aria-hidden="true" />
+                <h3 className="mt-4 text-base font-bold text-text-primary">Contact support</h3>
+                <p className="mt-1.5 text-base font-semibold text-text-primary">(02) 8737-1111</p>
+                <p className="mt-1 text-sm text-text-secondary">
+                  Monday to Saturday, 8:00 AM – 5:00 PM
+                </p>
+              </div>
+              <a
+                href="tel:+63287371111"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-tint"
+              >
+                Call hotline
+              </a>
             </div>
-            <div className="home-help-card">
-              <h3>Help Center</h3>
-              <p>Find guidance on payments, delivery, valid IDs, and international requests.</p>
-              <Link to="/faqs" className="home-button home-button-secondary">Open Help Center</Link>
+
+            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-card p-6">
+              <div>
+                <HelpCircle className="h-6 w-6 text-action-primary" aria-hidden="true" />
+                <h3 className="mt-4 text-base font-bold text-text-primary">Visit Help Center</h3>
+                <p className="mt-1.5 text-sm text-text-secondary">
+                  Search detailed guides on payments, delivery delays, valid IDs, and international
+                  requests.
+                </p>
+              </div>
+              <Link
+                to="/faqs"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-tint"
+              >
+                Open Help Center
+              </Link>
             </div>
           </div>
         </div>
@@ -438,8 +572,9 @@ export default function HomePage() {
 
       <DocumentModal
         certificate={selectedCertificate}
+        triggerElement={modalTrigger}
         onClose={() => setSelectedCertificate(null)}
       />
-    </HomePageLayout>
+    </Layout>
   );
 }
