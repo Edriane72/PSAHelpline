@@ -8,7 +8,29 @@ import {
   RELATIONSHIP_OPTIONS,
   getUnitPrice,
 } from '../../mockData';
-import type { OrderDraft, SubmittedOrder } from '../../types';
+import type { OrderDraft, PaymentMethod, SubmittedOrder } from '../../types';
+import qrphLogo from '../../assets/payments/qrph.png';
+import cardLogo from '../../assets/payments/card.png';
+import gcashLogo from '../../assets/payments/gcash.png';
+import mayaLogo from '../../assets/payments/maya.png';
+import sevenElevenLogo from '../../assets/payments/7-eleven.png';
+import bancnetLogo from '../../assets/payments/bancnet.png';
+import dragonpayLogo from '../../assets/payments/dragonpay.png';
+
+const PAYMENT_LOGOS: Record<PaymentMethod, Array<{ src: string; alt: string }>> = {
+  card: [{ src: cardLogo, alt: 'Visa and Mastercard' }],
+  gcash: [{ src: gcashLogo, alt: 'GCash' }],
+  maya: [{ src: mayaLogo, alt: 'Maya' }],
+  qr_ph: [{ src: qrphLogo, alt: 'QR Ph' }],
+  online_banking: [
+    { src: bancnetLogo, alt: 'BancNet' },
+    { src: dragonpayLogo, alt: 'Dragonpay' },
+  ],
+  otc_cash: [
+    { src: sevenElevenLogo, alt: '7-Eleven' },
+    { src: dragonpayLogo, alt: 'Dragonpay' },
+  ],
+};
 
 interface OrderFinalStepsProps {
   step: number;
@@ -441,11 +463,21 @@ export default function OrderFinalSteps({
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-bold text-text-primary">{option.label}</span>
-                      {isSelected && (
-                        <span className="rounded-full bg-action-primary px-2 py-0.5 text-[11px] font-semibold text-text-on-dark">
-                          Selected
-                        </span>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {PAYMENT_LOGOS[option.id].map((logo) => (
+                          <img
+                            key={logo.alt}
+                            src={logo.src}
+                            alt={logo.alt}
+                            className="h-6 w-auto rounded border border-border-subtle bg-surface-card px-1.5 py-0.5 object-contain"
+                          />
+                        ))}
+                        {isSelected && (
+                          <span className="rounded-full bg-action-primary px-2 py-0.5 text-[11px] font-semibold text-text-on-dark">
+                            Selected
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <span className="mt-0.5 block text-xs text-text-secondary">
                       {option.subtitle}

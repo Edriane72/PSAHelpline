@@ -243,20 +243,21 @@ export const PAYMENT_OPTIONS: PaymentOption[] = [
   },
   {
     id: 'online_banking',
-    label: 'Online banking',
-    subtitle: 'BPI, BDO, UnionBank, Metrobank',
+    label: 'Online banking (BancNet / Dragonpay)',
+    subtitle: 'BancNet, Dragonpay, BPI, BDO, UnionBank, Metrobank',
     instructions: [
-      'Log in to your selected Philippine online banking portal when prompted.',
+      'Select Online banking to pay via BancNet or Dragonpay-supported Philippine banks.',
+      'Log in to your bank portal (BPI, BDO, UnionBank, Metrobank, or BancNet ATM bank) when prompted.',
       'Authorize the exact amount due to receive immediate payment verification.',
     ],
   },
   {
     id: 'otc_cash',
     label: 'Over-the-counter payment',
-    subtitle: '7-Eleven (CLiQQ), Palawan Pawnshop, Bayad Center',
+    subtitle: '7-Eleven (CLiQQ), Dragonpay OTC, Palawan Pawnshop, Bayad Center',
     instructions: [
       'Step 1: Note your Reference Number after clicking Pay.',
-      'Step 2: Visit any 7-Eleven (CLiQQ kiosk), Palawan Express, or Bayad Center within 48 hours.',
+      'Step 2: Visit any 7-Eleven (CLiQQ kiosk), Palawan Express, Bayad Center, or Dragonpay OTC partner within 48 hours.',
       'Step 3: Present your Reference Number to the cashier and pay the exact amount in cash.',
       'Step 4: Keep your printed receipt; payment is verified within a few hours.',
     ],

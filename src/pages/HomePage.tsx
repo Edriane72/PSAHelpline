@@ -98,15 +98,9 @@ export default function HomePage() {
 
   return (
     <Layout headerVariant="hero">
-      {/* 1. Hero Section — Figma parity with accessible #426E0A text backing, subtle bubbles & reserved artwork column */}
+      {/* 1. Hero Section — Figma parity with accessible #426E0A text backing, organic waves & reserved artwork column */}
       <section className="relative overflow-hidden bg-gradient-to-b from-hero-green-start to-hero-green-end text-text-on-dark">
-        {/* Protective readable backing under white copy while preserving bright green-to-lime right side */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-hero-text-backing via-hero-text-backing/95 to-hero-text-backing/30 lg:to-transparent"
-        />
-
-        {/* Sweeping organic translucent shapes matching original PSAHelpline hero banner */}
+        {/* Sweeping organic translucent shapes rendered beneath protective text scrim */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 520"
@@ -117,7 +111,7 @@ export default function HomePage() {
           <path
             d="M125 520 C 210 285, 360 125, 560 135 C 780 145, 1080 315, 1345 520 Z"
             fill="#FFFFFF"
-            fillOpacity="0.09"
+            fillOpacity="0.14"
           />
           {/* Larger soft oval dome in the upper-right tilted clockwise */}
           <ellipse
@@ -127,9 +121,15 @@ export default function HomePage() {
             ry="135"
             transform="rotate(12 1095 115)"
             fill="#FFFFFF"
-            fillOpacity="0.09"
+            fillOpacity="0.14"
           />
         </svg>
+
+        {/* Protective dark backing across full text footprint (solid on mobile, gradient fade on desktop) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-hero-text-backing/85 lg:bg-transparent lg:bg-gradient-to-r lg:from-hero-text-backing/95 lg:via-hero-text-backing/85 lg:to-transparent"
+        />
 
         <div className="relative mx-auto max-w-site px-4 pt-14 sm:px-6 md:pt-20 lg:pt-24">
           <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_480px]">
@@ -564,16 +564,15 @@ export default function HomePage() {
                         />
                       </button>
                     </h3>
-                    {isOpen && (
-                      <div
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={triggerId}
-                        className="px-6 pb-5 text-base leading-6 text-text-secondary"
-                      >
-                        {faq.answer}
-                      </div>
-                    )}
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      hidden={!isOpen}
+                      className="px-6 pb-5 text-base leading-6 text-text-secondary"
+                    >
+                      {faq.answer}
+                    </div>
                   </div>
                 );
               })}
