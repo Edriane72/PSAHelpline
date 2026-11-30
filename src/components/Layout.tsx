@@ -108,7 +108,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
           <nav
             id="mobile-nav-menu"
             aria-label="Mobile navigation"
-            className="border-t border-border-subtle bg-surface-page px-4 py-4 text-text-primary sm:px-6 lg:hidden"
+            className="max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-border-subtle bg-surface-page px-4 py-4 text-text-primary sm:px-6 lg:hidden"
           >
             <div className="mx-auto flex max-w-site flex-col gap-1">
               {NAV_ITEMS.map((item) => (
@@ -160,11 +160,11 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
               <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-text-primary">
                 Quick Links
               </h2>
-              <ul className="mt-3 space-y-1 text-sm text-text-secondary">
+              <ul className="mt-2 text-sm text-text-secondary">
                 <li>
                   <Link
                     to="/order"
-                    className="inline-flex min-h-[36px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Start a new request
                   </Link>
@@ -172,7 +172,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/track"
-                    className="inline-flex min-h-[36px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Track an application
                   </Link>
@@ -180,7 +180,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/#receiving"
-                    className="inline-flex min-h-[36px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Fees &amp; receiving options
                   </Link>
@@ -188,7 +188,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/faqs"
-                    className="inline-flex min-h-[36px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Help Center &amp; FAQs
                   </Link>
@@ -200,10 +200,13 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
               <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-text-primary">
                 Customer Support
               </h2>
-              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <Phone className="h-4 w-4 text-action-primary" aria-hidden="true" />
-                <a href="tel:+63287371111" className="hover:text-action-primary hover:underline">
-                  (02) 8737-1111
+              <p className="mt-2 text-sm font-semibold text-text-primary">
+                <a
+                  href="tel:+63287371111"
+                  className="inline-flex min-h-[44px] items-center gap-2 hover:text-action-primary hover:underline"
+                >
+                  <Phone className="h-4 w-4 text-action-primary" aria-hidden="true" />
+                  <span>(02) 8737-1111</span>
                 </a>
               </p>
               <p className="mt-1 text-sm text-text-secondary">

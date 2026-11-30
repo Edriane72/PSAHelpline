@@ -388,8 +388,9 @@ export default function HomePage() {
             <p className="leading-relaxed">
               <strong className="font-semibold">Processing &amp; delay notice:</strong> Some
               requests require identity verification or additional manual review by the PSA (for
-              example, late registrations, blurred records, or national holidays), which may extend
-              release times beyond the typical 3–8 working days.
+              example, late registrations, blurred records, or national holidays), which can delay
+              PSA document release before your chosen delivery or pickup timeline (such as 3–8
+              working days for home delivery) begins.
             </p>
           </div>
         </div>
