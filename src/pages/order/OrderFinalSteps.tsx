@@ -8,7 +8,29 @@ import {
   RELATIONSHIP_OPTIONS,
   getUnitPrice,
 } from '../../mockData';
-import type { OrderDraft, SubmittedOrder } from '../../types';
+import type { OrderDraft, PaymentMethod, SubmittedOrder } from '../../types';
+import qrphLogo from '../../assets/payments/qrph.png';
+import cardLogo from '../../assets/payments/card.png';
+import gcashLogo from '../../assets/payments/gcash.png';
+import mayaLogo from '../../assets/payments/maya.png';
+import sevenElevenLogo from '../../assets/payments/7-eleven.png';
+import bancnetLogo from '../../assets/payments/bancnet.png';
+import dragonpayLogo from '../../assets/payments/dragonpay.png';
+
+const PAYMENT_LOGOS: Record<PaymentMethod, Array<{ src: string; alt: string }>> = {
+  card: [{ src: cardLogo, alt: 'Visa and Mastercard' }],
+  gcash: [{ src: gcashLogo, alt: 'GCash' }],
+  maya: [{ src: mayaLogo, alt: 'Maya' }],
+  qr_ph: [{ src: qrphLogo, alt: 'QR Ph' }],
+  online_banking: [
+    { src: bancnetLogo, alt: 'BancNet' },
+    { src: dragonpayLogo, alt: 'Dragonpay' },
+  ],
+  otc_cash: [
+    { src: sevenElevenLogo, alt: '7-Eleven' },
+    { src: dragonpayLogo, alt: 'Dragonpay' },
+  ],
+};
 
 interface OrderFinalStepsProps {
   step: number;
@@ -441,11 +463,21 @@ export default function OrderFinalSteps({
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-bold text-text-primary">{option.label}</span>
-                      {isSelected && (
-                        <span className="rounded-full bg-action-primary px-2 py-0.5 text-[11px] font-semibold text-text-on-dark">
-                          Selected
-                        </span>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {PAYMENT_LOGOS[option.id].map((logo) => (
+                          <img
+                            key={logo.alt}
+                            src={logo.src}
+                            alt={logo.alt}
+                            className="h-6 w-auto rounded border border-border-subtle bg-surface-card px-1.5 py-0.5 object-contain"
+                          />
+                        ))}
+                        {isSelected && (
+                          <span className="rounded-full bg-action-primary px-2 py-0.5 text-[11px] font-semibold text-text-on-dark">
+                            Selected
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <span className="mt-0.5 block text-xs text-text-secondary">
                       {option.subtitle}
@@ -566,10 +598,15 @@ export default function OrderFinalSteps({
 
             {submittedOrder.paymentMethod === 'otc_cash' && (
               <div className="mt-4 rounded-lg border border-amber-300 bg-status-warning-bg p-3 text-xs text-status-warning-text">
-                <strong>Over-the-Counter Reminder:</strong> Present Reference ID{' '}
-                <span className="font-mono font-bold">{submittedOrder.referenceNumber}</span> at any
-                7-Eleven (CLiQQ) or Palawan Pawnshop branch within 48 hours to complete cash
-                payment.
+                <strong>Over-the-Counter Example (Demo Only):</strong> In a live order, you would
+                present Reference ID{' '}
+                <span className="font-mono font-bold">{submittedOrder.referenceNumber}</span> at
+                7-Eleven (CLiQQ), Palawan Pawnshop, Bayad Center, or a Dragonpay OTC partner within
+                48 hours.{' '}
+                <strong>
+                  Do not take this demo Reference Number to any payment partner or make any real
+                  payment.
+                </strong>
               </div>
             )}
           </div>

@@ -15,6 +15,7 @@ import OrderMiddleSteps from './order/OrderMiddleSteps';
 import OrderFinalSteps from './order/OrderFinalSteps';
 import {
   CERTIFICATE_OPTIONS,
+  PICKUP_BRANCHES,
   RECEIVING_OPTIONS,
   RELATIONSHIP_OPTIONS,
   getUnitPrice,
@@ -29,32 +30,104 @@ function isCertificateType(value: string | null): value is CertificateType {
   return value !== null && VALID_DOC_TYPES.has(value);
 }
 
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  );
+}
+
+function isAtLeast18(isoDate: string): boolean {
+  if (!isValidIsoDate(isoDate)) return false;
+  const [year, month, day] = isoDate.split('-').map(Number);
+  const now = new Date();
+  const todayYear = now.getFullYear();
+  const todayMonth = now.getMonth() + 1;
+  const todayDay = now.getDate();
+
+  if (todayYear - year > 18) return true;
+  if (todayYear - year < 18) return false;
+  if (todayMonth > month) return true;
+  if (todayMonth < month) return false;
+  return todayDay >= day;
+}
+
+type ConfirmAction =
+  | { type: 'start_fresh' }
+  | { type: 'replace_doc'; doc: CertificateType }
+  | null;
+
 export default function OrderFlowPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { draft, updateOrder, resetOrder, saveSubmittedOrder } = useOrder();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const {
+    draft,
+    savedStep,
+    draftStorageError,
+    setSavedStep,
+    updateOrder,
+    resetOrder,
+    saveSubmittedOrder,
+  } = useOrder();
 
-  const [step, setStep] = useState<number>(0);
+  const [step, setStep] = useState<number>(savedStep);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isEditingFromReview, setIsEditingFromReview] = useState<boolean>(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
   const [submittedOrder, setSubmittedOrder] = useState<SubmittedOrder | null>(null);
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
-  const prevStepRef = useRef<number>(0);
+  const confirmDialogRef = useRef<HTMLDialogElement>(null);
+  const confirmTriggerRef = useRef<HTMLElement | null>(null);
+  const prevStepRef = useRef<number>(savedStep);
   const paymentTimerRef = useRef<number | null>(null);
+  const hasValidatedRestoredStepRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const dialog = confirmDialogRef.current;
+    if (!dialog) return;
+
+    if (confirmAction) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+      const trigger = confirmTriggerRef.current;
+      confirmTriggerRef.current = null;
+      if (trigger && trigger.isConnected) {
+        trigger.focus();
+      } else {
+        stepHeadingRef.current?.focus();
+      }
+    }
+  }, [confirmAction]);
 
   useEffect(() => {
     const docParam = searchParams.get('doc');
-    resetOrder();
     if (isCertificateType(docParam)) {
-      updateOrder({ certificateType: docParam });
+      if (draft.certificateType === null) {
+        hasValidatedRestoredStepRef.current = true;
+        updateOrder({ certificateType: docParam });
+        setStep(0);
+      } else if (draft.certificateType !== docParam) {
+        setConfirmAction({ type: 'replace_doc', doc: docParam });
+      }
+      setErrors({});
+      setSearchParams({}, { replace: true });
     }
-    setStep(0);
-    setErrors({});
-    setIsEditingFromReview(false);
-    setSubmittedOrder(null);
-  }, [resetOrder, searchParams, updateOrder]);
+  }, [draft.certificateType, searchParams, setSearchParams, updateOrder]);
+
+  useEffect(() => {
+    if (step < 9) {
+      setSavedStep(step);
+    }
+  }, [setSavedStep, step]);
 
   useEffect(() => {
     return () => {
@@ -86,14 +159,43 @@ export default function OrderFlowPage() {
     });
   };
 
-  const handleExitRequest = () => {
-    const confirmed = window.confirm(
-      'Exit this request? Your entered details are not saved and will be cleared.',
-    );
-    if (confirmed) {
-      resetOrder();
-      navigate('/');
+  const handleSaveAndExit = () => {
+    if (isProcessingPayment) return;
+    navigate('/');
+  };
+
+  const executeResetDraft = (preselectDoc?: CertificateType) => {
+    if (paymentTimerRef.current !== null) {
+      window.clearTimeout(paymentTimerRef.current);
+      paymentTimerRef.current = null;
     }
+    hasValidatedRestoredStepRef.current = true;
+    setIsProcessingPayment(false);
+    resetOrder();
+    if (preselectDoc) {
+      updateOrder({ certificateType: preselectDoc });
+    }
+    setStep(0);
+    setErrors({});
+    setIsEditingFromReview(false);
+    setSubmittedOrder(null);
+    setSearchParams({}, { replace: true });
+  };
+
+  const handleConfirmDialogAccept = () => {
+    if (!confirmAction) return;
+    if (confirmAction.type === 'start_fresh') {
+      executeResetDraft();
+    } else {
+      executeResetDraft(confirmAction.doc);
+    }
+    setConfirmAction(null);
+  };
+
+  const handleStartFresh = (trigger: HTMLElement) => {
+    if (isProcessingPayment) return;
+    confirmTriggerRef.current = trigger;
+    setConfirmAction({ type: 'start_fresh' });
   };
 
   const validateStep = (targetStep: number): Record<string, string> => {
@@ -138,8 +240,8 @@ export default function OrderFlowPage() {
       if (!sexAtBirth) {
         nextErrors.sexAtBirth = 'Please select sex recorded at birth.';
       }
-      if (!dateOfEvent.trim()) {
-        nextErrors.dateOfEvent = 'Please select the event date.';
+      if (!isValidIsoDate(dateOfEvent)) {
+        nextErrors.dateOfEvent = 'Please select a valid event date.';
       }
       if (!placeOfEvent.trim()) {
         nextErrors.placeOfEvent = 'Please enter the city/municipality and province.';
@@ -175,8 +277,11 @@ export default function OrderFlowPage() {
       if (!isValidEmail) {
         nextErrors.email = 'Please enter a valid email address.';
       }
-      if (!dateOfBirth.trim()) {
-        nextErrors.contactDob = "Please enter the requester's date of birth.";
+      if (!isValidIsoDate(dateOfBirth)) {
+        nextErrors.contactDob = "Please enter a valid requester's date of birth.";
+      } else if (!isAtLeast18(dateOfBirth)) {
+        nextErrors.contactDob =
+          'Requesters must be at least 18 years old to submit a PSA certificate request.';
       }
     }
 
@@ -199,8 +304,8 @@ export default function OrderFlowPage() {
           nextErrors.postalCode = 'Please enter a valid 4-digit postal code.';
         }
       } else if (method === 'branch_pickup') {
-        if (!draft.delivery.pickupBranch.trim()) {
-          nextErrors.pickupBranch = 'Please choose a pickup branch.';
+        if (!PICKUP_BRANCHES.includes(draft.delivery.pickupBranch)) {
+          nextErrors.pickupBranch = 'Please choose a valid pickup branch.';
         }
       } else if (method === 'international') {
         if (!draft.delivery.destinationCountry.trim()) {
@@ -233,8 +338,8 @@ export default function OrderFlowPage() {
     return nextErrors;
   };
 
-  const findFirstInvalidStep = (): number | null => {
-    for (let idx = 0; idx <= 6; idx += 1) {
+  const findFirstInvalidStep = (maxExclusiveStep = 7): number | null => {
+    for (let idx = 0; idx < maxExclusiveStep; idx += 1) {
       if (Object.keys(validateStep(idx)).length > 0) {
         return idx;
       }
@@ -242,8 +347,29 @@ export default function OrderFlowPage() {
     return null;
   };
 
+  useEffect(() => {
+    if (hasValidatedRestoredStepRef.current) return;
+    hasValidatedRestoredStepRef.current = true;
+    if (step > 0 && step < 9) {
+      const firstInvalid = findFirstInvalidStep(step);
+      if (firstInvalid !== null) {
+        setStep(firstInvalid);
+      }
+    }
+  });
+
   const handleSubmitPayment = () => {
     if (isProcessingPayment) return;
+
+    const firstInvalidPrerequisite = findFirstInvalidStep(8);
+    if (firstInvalidPrerequisite !== null) {
+      const prereqErrors = validateStep(firstInvalidPrerequisite);
+      setStep(firstInvalidPrerequisite);
+      setErrors(prereqErrors);
+      focusFirstError();
+      return;
+    }
+
     const stepErrors = validateStep(8);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
@@ -394,16 +520,44 @@ export default function OrderFlowPage() {
 
           <button
             type="button"
-            onClick={handleExitRequest}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-tint"
+            disabled={isProcessingPayment}
+            onClick={handleSaveAndExit}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-tint disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-surface-subtle disabled:text-text-secondary"
           >
-            Exit request
+            Save and Exit
           </button>
         </div>
       </header>
 
       <main id="main-content" className="mx-auto w-full max-w-[780px] flex-1 px-4 py-8 sm:px-6">
         {step < 9 && <Stepper currentStep={step} />}
+
+        {step < 9 && (step > 0 || draft.certificateType !== null || draftStorageError) && (
+          <div
+            role={draftStorageError ? 'alert' : undefined}
+            className={`mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
+              draftStorageError
+                ? 'border-amber-300 bg-status-warning-bg text-status-warning-text'
+                : 'border-border-brand bg-surface-tint text-text-primary'
+            }`}
+          >
+            <span>
+              {draftStorageError
+                ? 'Browser storage is unavailable — your progress cannot be saved across reloads.'
+                : 'Progress is saved automatically in this browser.'}
+            </span>
+            {(step > 0 || draft.certificateType !== null) && (
+              <button
+                type="button"
+                disabled={isProcessingPayment}
+                onClick={(event) => handleStartFresh(event.currentTarget)}
+                className="inline-flex min-h-[44px] items-center rounded px-2 font-semibold text-action-primary underline underline-offset-4 hover:text-action-primary-hover disabled:cursor-not-allowed disabled:text-text-secondary"
+              >
+                Start fresh
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="mt-6 rounded-xl border border-border-subtle bg-surface-card p-6 sm:p-8">
           {step < 9 && (
@@ -855,6 +1009,64 @@ export default function OrderFlowPage() {
           )}
         </div>
       </main>
+
+      {/* Accessible Confirmation Dialog (Start Fresh / Replace Saved Draft) */}
+      <dialog
+        ref={confirmDialogRef}
+        aria-labelledby="order-confirm-dialog-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          setConfirmAction(null);
+        }}
+        onClick={(event) => {
+          const dialog = confirmDialogRef.current;
+          if (!dialog || event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const isOutsideBounds =
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom;
+          if (isOutsideBounds) {
+            setConfirmAction(null);
+          }
+        }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-border-subtle bg-surface-card p-0 text-text-primary shadow-dialog backdrop:bg-text-primary/50"
+      >
+        {confirmAction && (
+          <div className="p-6">
+            <h2
+              id="order-confirm-dialog-title"
+              className="font-heading text-xl font-bold text-text-primary"
+            >
+              {confirmAction.type === 'start_fresh'
+                ? 'Start a fresh request?'
+                : 'Replace saved progress?'}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              {confirmAction.type === 'start_fresh'
+                ? 'This will clear your saved certificate progress in this browser and return to Step 1.'
+                : 'You already have saved progress for another certificate. Replacing it will clear your previous entries and start a new request.'}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmAction(null)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-tint"
+              >
+                Keep saved progress
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDialogAccept}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action-primary px-5 py-2 text-sm font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
+              >
+                {confirmAction.type === 'start_fresh' ? 'Clear & start fresh' : 'Replace & continue'}
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }

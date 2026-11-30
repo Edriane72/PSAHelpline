@@ -14,13 +14,30 @@ import Layout from '../components/Layout';
 import DocumentModal from '../components/DocumentModal';
 import { CERTIFICATE_OPTIONS, FAQ_ITEMS, RECEIVING_OPTIONS } from '../mockData';
 import type { CertificateOption, CertificateType } from '../types';
-import certificateFanImg from '../assets/illustrations/Certificate_Fan.sanitized.png';
+import certificateFanImg from '../assets/illustrations/Certificate_Fan.png';
 import psaLogoImg from '../assets/branding/psa-logo.png';
 import birthIllustration from '../assets/illustrations/birth-certificate.svg';
 import marriageIllustration from '../assets/illustrations/marriage-certificate.svg';
 import deathIllustration from '../assets/illustrations/death-certificate.svg';
 import cenomarIllustration from '../assets/illustrations/cenomar.svg';
 import cenodeathIllustration from '../assets/illustrations/cenodeath.svg';
+import qrphLogo from '../assets/payments/qrph.png';
+import cardLogo from '../assets/payments/card.png';
+import gcashLogo from '../assets/payments/gcash.png';
+import mayaLogo from '../assets/payments/maya.png';
+import sevenElevenLogo from '../assets/payments/7-eleven.png';
+import bancnetLogo from '../assets/payments/bancnet.png';
+import dragonpayLogo from '../assets/payments/dragonpay.png';
+
+const PAYMENT_CHANNELS = [
+  { name: 'QR Ph', src: qrphLogo },
+  { name: 'Visa and Mastercard', src: cardLogo },
+  { name: 'GCash', src: gcashLogo },
+  { name: 'Maya', src: mayaLogo },
+  { name: '7-Eleven', src: sevenElevenLogo },
+  { name: 'BancNet', src: bancnetLogo },
+  { name: 'Dragonpay', src: dragonpayLogo },
+] as const;
 
 const CERTIFICATE_ILLUSTRATIONS: Record<CertificateType, string> = {
   birth: birthIllustration,
@@ -81,12 +98,37 @@ export default function HomePage() {
 
   return (
     <Layout headerVariant="hero">
-      {/* 1. Hero Section — Figma parity with accessible #426E0A text backing & reserved artwork column */}
+      {/* 1. Hero Section — Figma parity with accessible #426E0A text backing, organic waves & reserved artwork column */}
       <section className="relative overflow-hidden bg-gradient-to-b from-hero-green-start to-hero-green-end text-text-on-dark">
-        {/* Protective readable backing under white copy while preserving bright green-to-lime right side */}
+        {/* Sweeping organic translucent shapes rendered beneath protective text scrim */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 520"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          {/* Large lower-left to bottom-right rounded diagonal hill */}
+          <path
+            d="M125 520 C 210 285, 360 125, 560 135 C 780 145, 1080 315, 1345 520 Z"
+            fill="#FFFFFF"
+            fillOpacity="0.14"
+          />
+          {/* Larger soft oval dome in the upper-right tilted clockwise */}
+          <ellipse
+            cx="1095"
+            cy="115"
+            rx="245"
+            ry="135"
+            transform="rotate(12 1095 115)"
+            fill="#FFFFFF"
+            fillOpacity="0.14"
+          />
+        </svg>
+
+        {/* Protective dark backing across full text footprint (solid on mobile, gradient fade on desktop) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-hero-text-backing via-hero-text-backing/95 to-hero-text-backing/30 lg:to-transparent"
+          className="pointer-events-none absolute inset-0 bg-hero-text-backing/85 lg:bg-transparent lg:bg-gradient-to-r lg:from-hero-text-backing/95 lg:via-hero-text-backing/85 lg:to-transparent"
         />
 
         <div className="relative mx-auto max-w-site px-4 pt-14 sm:px-6 md:pt-20 lg:pt-24">
@@ -98,11 +140,40 @@ export default function HomePage() {
 
               <p className="mt-4 max-w-xl text-lg font-medium leading-7 text-text-on-dark sm:text-2xl sm:leading-8">
                 Order a{' '}
-                <span className="underline decoration-white/75 underline-offset-4">Birth</span>,{' '}
-                <span className="underline decoration-white/75 underline-offset-4">Marriage</span>,{' '}
-                <span className="underline decoration-white/75 underline-offset-4">Death</span>,{' '}
-                <span className="underline decoration-white/75 underline-offset-4">CENOMAR</span>, or{' '}
-                <span className="underline decoration-white/75 underline-offset-4">CENODEATH</span>{' '}
+                <Link
+                  to="/order?doc=birth"
+                  className="focus-on-dark rounded underline decoration-white/80 underline-offset-4 transition-opacity hover:decoration-white hover:opacity-90"
+                >
+                  Birth
+                </Link>
+                ,{' '}
+                <Link
+                  to="/order?doc=marriage"
+                  className="focus-on-dark rounded underline decoration-white/80 underline-offset-4 transition-opacity hover:decoration-white hover:opacity-90"
+                >
+                  Marriage
+                </Link>
+                ,{' '}
+                <Link
+                  to="/order?doc=death"
+                  className="focus-on-dark rounded underline decoration-white/80 underline-offset-4 transition-opacity hover:decoration-white hover:opacity-90"
+                >
+                  Death
+                </Link>
+                ,{' '}
+                <Link
+                  to="/order?doc=cenomar"
+                  className="focus-on-dark rounded underline decoration-white/80 underline-offset-4 transition-opacity hover:decoration-white hover:opacity-90"
+                >
+                  CENOMAR
+                </Link>
+                , or{' '}
+                <Link
+                  to="/order?doc=cenodeath"
+                  className="focus-on-dark rounded underline decoration-white/80 underline-offset-4 transition-opacity hover:decoration-white hover:opacity-90"
+                >
+                  CENODEATH
+                </Link>{' '}
                 certificate for home delivery, branch pickup, or digital access.
               </p>
 
@@ -493,16 +564,15 @@ export default function HomePage() {
                         />
                       </button>
                     </h3>
-                    {isOpen && (
-                      <div
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={triggerId}
-                        className="px-6 pb-5 text-base leading-6 text-text-secondary"
-                      >
-                        {faq.answer}
-                      </div>
-                    )}
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      hidden={!isOpen}
+                      className="px-6 pb-5 text-base leading-6 text-text-secondary"
+                    >
+                      {faq.answer}
+                    </div>
                   </div>
                 );
               })}
@@ -595,6 +665,35 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 9. Convenient Payment Options */}
+      <section className="border-t border-border-subtle bg-surface-page py-12 md:py-16">
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-xl font-bold tracking-tight text-text-primary md:text-2xl">
+              Convenient Payment Options
+            </h2>
+            <p className="mt-1.5 text-sm font-medium text-text-secondary md:text-base">
+              Securely pay using your preferred channel
+            </p>
+          </div>
+
+          <ul className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            {PAYMENT_CHANNELS.map((channel) => (
+              <li
+                key={channel.name}
+                className="flex h-12 items-center justify-center rounded-xl border border-border-subtle bg-surface-card px-3 py-1.5"
+              >
+                <img
+                  src={channel.src}
+                  alt={channel.name}
+                  className="h-8 w-auto object-contain sm:h-9"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
