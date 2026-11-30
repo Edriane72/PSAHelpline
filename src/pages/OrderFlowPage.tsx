@@ -98,8 +98,13 @@ export default function OrderFlowPage() {
       }
     } else if (dialog.open) {
       dialog.close();
-      confirmTriggerRef.current?.focus();
+      const trigger = confirmTriggerRef.current;
       confirmTriggerRef.current = null;
+      if (trigger && trigger.isConnected) {
+        trigger.focus();
+      } else {
+        stepHeadingRef.current?.focus();
+      }
     }
   }, [confirmAction]);
 
@@ -1014,14 +1019,22 @@ export default function OrderFlowPage() {
           setConfirmAction(null);
         }}
         onClick={(event) => {
-          if (event.target === confirmDialogRef.current) {
+          const dialog = confirmDialogRef.current;
+          if (!dialog || event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const isOutsideBounds =
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom;
+          if (isOutsideBounds) {
             setConfirmAction(null);
           }
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-border-subtle bg-surface-card p-6 text-text-primary shadow-dialog backdrop:bg-text-primary/50"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-border-subtle bg-surface-card p-0 text-text-primary shadow-dialog backdrop:bg-text-primary/50"
       >
         {confirmAction && (
-          <div>
+          <div className="p-6">
             <h2
               id="order-confirm-dialog-title"
               className="font-heading text-xl font-bold text-text-primary"

@@ -74,7 +74,7 @@ The redesigned prototype resolves all **9 baseline usability problems** document
 - **Predictable Navigation:** Cross-route header anchor links (`/#documents`, `/#receiving`, `/#before-you-start`) scroll cleanly even when re-clicked or navigated from `/track` or `/faqs`, and the compact mobile menu constrains height (`max-h-[calc(100vh-4.5rem)] overflow-y-auto`) and auto-closes on logo or route navigation.
 
 **Testing Watchpoints & Limitations:**
-- Both `Start fresh` and `?doc=` draft-replacement prompts now use a styled, top-layer native `<dialog>` with `Escape`/backdrop dismissal and focus restoration (zero `window.confirm` browser alerts remain).
+- Both `Start fresh` and `?doc=` draft-replacement prompts now use a styled, top-layer native `<dialog>` with `Escape`/outside-bounds backdrop dismissal and focus restoration to the triggering button when still mounted, falling back to the active step heading when the trigger is removed or absent (such as confirming `Start fresh` on Step 0 or closing a `?doc=` prompt; zero `window.confirm` browser alerts remain).
 
 ---
 
