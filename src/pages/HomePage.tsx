@@ -499,8 +499,15 @@ export default function HomePage() {
               </div>
               <p className="mt-3 text-base leading-relaxed text-text-secondary">
                 PSAHelpline.ph is operated by{' '}
-                <strong className="font-semibold text-text-primary">Pilipinas Teleserv</strong>, a
-                private service provider officially authorized by the Philippine Statistics
+                <a
+                  href="https://teleserv.ph/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-action-primary underline-offset-4 hover:text-action-primary-hover hover:underline"
+                >
+                  Pilipinas Teleserv
+                </a>
+                , a private service provider officially authorized by the Philippine Statistics
                 Authority (PSA) to accept and deliver online civil registry requests.
               </p>
             </div>

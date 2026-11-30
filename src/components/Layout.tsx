@@ -151,8 +151,17 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 className="h-5 w-auto"
               />
               <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-                Operated by Pilipinas Teleserv, an authorized partner of the Philippine Statistics
-                Authority (PSA) for online civil registry document requests.
+                Operated by{' '}
+                <a
+                  href="https://teleserv.ph/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-action-primary underline-offset-4 hover:text-action-primary-hover hover:underline"
+                >
+                  Pilipinas Teleserv
+                </a>
+                , an authorized partner of the Philippine Statistics Authority (PSA) for online
+                civil registry document requests.
               </p>
             </div>
 
