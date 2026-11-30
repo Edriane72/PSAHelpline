@@ -160,11 +160,11 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
               <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-text-primary">
                 Quick Links
               </h2>
-              <ul className="mt-2 text-sm text-text-secondary">
+              <ul className="mt-2 text-sm text-text-secondary lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-3 lg:gap-x-4">
                 <li>
                   <Link
                     to="/order"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
                   >
                     Start a new request
                   </Link>
@@ -172,7 +172,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/track"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
                   >
                     Track an application
                   </Link>
@@ -180,7 +180,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/#receiving"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
                   >
                     Fees &amp; receiving options
                   </Link>
@@ -188,9 +188,25 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/faqs"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
                   >
                     Help Center &amp; FAQs
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/user-agreement"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
+                  >
+                    User Agreement
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/privacy-policy"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
+                  >
+                    Privacy Policy
                   </Link>
                 </li>
               </ul>
