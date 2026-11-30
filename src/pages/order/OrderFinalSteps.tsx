@@ -300,6 +300,9 @@ export default function OrderFinalSteps({
                   checked={draft.agreements.accuracyConfirmed}
                   aria-required="true"
                   aria-invalid={Boolean(errors.accuracyConfirmed)}
+                  aria-describedby={
+                    errors.accuracyConfirmed ? 'accuracy-confirmed-error' : undefined
+                  }
                   onChange={(e) => {
                     updateOrder({
                       agreements: { ...draft.agreements, accuracyConfirmed: e.target.checked },
@@ -318,6 +321,7 @@ export default function OrderFinalSteps({
               </label>
               {errors.accuracyConfirmed && (
                 <p
+                  id="accuracy-confirmed-error"
                   role="alert"
                   className="mt-1 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
                 >
@@ -334,6 +338,7 @@ export default function OrderFinalSteps({
                   checked={draft.agreements.termsAccepted}
                   aria-required="true"
                   aria-invalid={Boolean(errors.termsAccepted)}
+                  aria-describedby={errors.termsAccepted ? 'terms-accepted-error' : undefined}
                   onChange={(e) => {
                     updateOrder({
                       agreements: { ...draft.agreements, termsAccepted: e.target.checked },
@@ -352,6 +357,7 @@ export default function OrderFinalSteps({
               </label>
               {errors.termsAccepted && (
                 <p
+                  id="terms-accepted-error"
                   role="alert"
                   className="mt-1 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
                 >
@@ -425,6 +431,7 @@ export default function OrderFinalSteps({
                     checked={isSelected}
                     aria-required="true"
                     aria-invalid={Boolean(errors.paymentMethod)}
+                    aria-describedby={errors.paymentMethod ? 'payment-method-error' : undefined}
                     onChange={() => {
                       updateOrder({ paymentMethod: option.id });
                       clearError('paymentMethod');
@@ -475,6 +482,7 @@ export default function OrderFinalSteps({
 
         {errors.paymentMethod && (
           <p
+            id="payment-method-error"
             role="alert"
             className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
           >

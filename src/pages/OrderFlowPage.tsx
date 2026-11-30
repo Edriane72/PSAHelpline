@@ -478,6 +478,9 @@ export default function OrderFlowPage() {
                           checked={isSelected}
                           aria-required="true"
                           aria-invalid={Boolean(errors.certificateType)}
+                          aria-describedby={
+                            errors.certificateType ? 'certificate-type-error' : undefined
+                          }
                           onChange={() => {
                             const purposeStillValid = cert.purposes.includes(draft.details.purpose);
                             updateOrder({
@@ -516,6 +519,7 @@ export default function OrderFlowPage() {
 
               {errors.certificateType && (
                 <p
+                  id="certificate-type-error"
                   role="alert"
                   className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
                 >
@@ -566,7 +570,14 @@ export default function OrderFlowPage() {
                           value={option.id}
                           checked={isSelected}
                           aria-required="true"
-                          aria-invalid={Boolean(errors.relationship)}
+                          aria-invalid={Boolean(errors.relationship) || isInvalidDeathSelf}
+                          aria-describedby={
+                            isInvalidDeathSelf
+                              ? 'death-self-eligibility-error'
+                              : errors.relationship
+                                ? 'relationship-error'
+                                : undefined
+                          }
                           onChange={() => {
                             updateOrder({ relationship: option.id });
                             setErrors({});
@@ -599,6 +610,7 @@ export default function OrderFlowPage() {
                 <div className="mt-5">
                   {isInvalidDeathSelf ? (
                     <div
+                      id="death-self-eligibility-error"
                       role="alert"
                       className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-status-error-bg p-4 text-sm text-status-error-text"
                     >
@@ -641,6 +653,7 @@ export default function OrderFlowPage() {
 
               {errors.relationship && !isInvalidDeathSelf && (
                 <p
+                  id="relationship-error"
                   role="alert"
                   className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
                 >
@@ -699,6 +712,9 @@ export default function OrderFlowPage() {
                           checked={isSelected}
                           aria-required="true"
                           aria-invalid={Boolean(errors.receivingMethod)}
+                          aria-describedby={
+                            errors.receivingMethod ? 'receiving-method-error' : undefined
+                          }
                           onChange={() => {
                             updateOrder({ receivingMethod: option.id });
                             setErrors({});
@@ -747,6 +763,7 @@ export default function OrderFlowPage() {
 
               {errors.receivingMethod && (
                 <p
+                  id="receiving-method-error"
                   role="alert"
                   className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
                 >

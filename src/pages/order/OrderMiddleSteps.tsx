@@ -230,6 +230,7 @@ export default function OrderMiddleSteps({
                       checked={isSelected}
                       aria-required="true"
                       aria-invalid={Boolean(errors.sexAtBirth)}
+                      aria-describedby={errors.sexAtBirth ? 'sex-at-birth-error' : undefined}
                       onChange={() => {
                         updateDetails({ sexAtBirth: sex });
                         clearError('sexAtBirth');
@@ -243,6 +244,7 @@ export default function OrderMiddleSteps({
             </div>
             {errors.sexAtBirth && (
               <p
+                id="sex-at-birth-error"
                 role="alert"
                 className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
               >
@@ -735,6 +737,9 @@ export default function OrderMiddleSteps({
                     checked={draft.delivery.courierAcknowledged}
                     aria-required="true"
                     aria-invalid={Boolean(errors.courierAcknowledged)}
+                    aria-describedby={
+                      errors.courierAcknowledged ? 'courier-acknowledged-error' : undefined
+                    }
                     onChange={(e) => {
                       updateDelivery({ courierAcknowledged: e.target.checked });
                       clearError('courierAcknowledged');
@@ -752,6 +757,7 @@ export default function OrderMiddleSteps({
                 </label>
                 {errors.courierAcknowledged && (
                   <p
+                    id="courier-acknowledged-error"
                     role="alert"
                     className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
                   >
