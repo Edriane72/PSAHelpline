@@ -93,9 +93,9 @@ Execute **one slice per prompt** in strict order. Do not advance to the next sli
 - **Figma / Spec Reference:** [02_homepage_receiving-options-frame.png](./figma-design/02_homepage_receiving-options-frame.png) · `design.md §6`
 - **Target Files:** `src/pages/HomePage.tsx`, `src/components/Layout.tsx` (Footer)
 - **Depends on:** Slice D2.
-- [ ] Restyle **Receiving Options (`#receiving`)** to match `02_homepage_receiving-options-frame.png`: centered uppercase Figtree heading, supporting copy, clean white bordered container (`12px` radius, `#DDE3E8` border) housing the 4-method comparison table (stacked/scrollable safely on narrow viewports) + explicit `#FEFCE8`/`#854D0E` amber International self-arranged courier callout + dark-green `Start a request →` link.
-- [ ] Restyle **How It Works**, **Authorized & Secure** (using `src/assets/branding/psa-logo.png`), **FAQ Preview (`#faqs`)**, **Need Help? (`#need-help`)**, and **Footer** using alternating `#FFFFFF` / `#F6FFEA` / `#F8FAFC` visual rhythm, green action links, navy headings, and zero legacy slate/blue styling.
-- [ ] **Verification Gate:** `npx tsc --noEmit` passes; visual check against `reference/figma-design/02_homepage_receiving-options-frame.png`; verify all cross-route header anchors (`#before-you-start`, `#documents`, `#receiving`) scroll cleanly without being covered.
+- [x] Restyle **Receiving Options (`#receiving`)** to match `02_homepage_receiving-options-frame.png`: centered uppercase Figtree heading, supporting copy, clean white bordered container (`12px` radius, `#DDE3E8` border) housing the 4-method comparison table (stacked/scrollable safely on narrow viewports) + explicit `#FEFCE8`/`#854D0E` amber International self-arranged courier callout + dark-green `Start a request →` link.
+- [x] Restyle **How It Works**, **Authorized & Secure** (using `src/assets/branding/psa-logo.png`), **FAQ Preview (`#faqs`)**, **Need Help? (`#need-help`)**, and **Footer** using alternating `#FFFFFF` / `#F6FFEA` / `#F8FAFC` visual rhythm, green action links, navy headings, and zero legacy slate/blue styling.
+- [x] **Verification Gate:** `npx tsc --noEmit` passes; visual check against `reference/figma-design/02_homepage_receiving-options-frame.png`; verify all cross-route header anchors (`#before-you-start`, `#documents`, `#receiving`) scroll cleanly without being covered.
 
 ### Slice D4 — Ordering Wizard Visual & UX Migration (`/order`)
 - **Figma / Spec Reference:** `design.md §7, §8`

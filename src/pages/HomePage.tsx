@@ -15,6 +15,7 @@ import DocumentModal from '../components/DocumentModal';
 import { CERTIFICATE_OPTIONS, FAQ_ITEMS, RECEIVING_OPTIONS } from '../mockData';
 import type { CertificateOption, CertificateType } from '../types';
 import certificateFanImg from '../assets/illustrations/Certificate_Fan.sanitized.png';
+import psaLogoImg from '../assets/branding/psa-logo.png';
 import birthIllustration from '../assets/illustrations/birth-certificate.svg';
 import marriageIllustration from '../assets/illustrations/marriage-certificate.svg';
 import deathIllustration from '../assets/illustrations/death-certificate.svg';
@@ -255,175 +256,192 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Receiving Options (Restyled in Slice D3) */}
+      {/* 4. Receiving Options — Figma parity (02_homepage_receiving-options-frame.png) */}
       <section
         id="receiving"
         tabIndex={-1}
-        className="scroll-mt-20 border-b border-border-subtle bg-surface-subtle focus:outline-none"
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-page py-12 focus:outline-none md:py-20"
       >
-        <div className="mx-auto max-w-5xl px-6 py-14">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-text-primary">
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-[28px] font-bold uppercase leading-9 tracking-tight text-text-primary md:text-[40px] md:leading-[48px]">
               Receiving options
             </h2>
-            <p className="mt-1.5 text-sm text-text-secondary">
-              Compare availability, typical timelines, and courier responsibilities before starting
-              your request.
+            <p className="mt-2 text-base font-medium text-text-secondary md:text-lg">
+              Compare availability, timing, cost, and responsibilities.
             </p>
           </div>
 
-          <p className="mt-6 text-xs font-medium text-text-secondary md:hidden">
-            Scroll horizontally to view all comparison columns.
-          </p>
+          <div className="mx-auto mt-10 max-w-5xl md:mt-12">
+            <p className="mb-2 text-xs font-medium text-text-secondary md:hidden">
+              Scroll horizontally to view all comparison columns.
+            </p>
 
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label="Receiving options comparison table"
-            className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface-card shadow-sm md:mt-8"
-          >
-            <table className="w-full min-w-[600px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-border-subtle bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-text-secondary">
-                  <th scope="col" className="px-5 py-3.5">
-                    Option
-                  </th>
-                  <th scope="col" className="px-5 py-3.5">
-                    Typical Time
-                  </th>
-                  <th scope="col" className="px-5 py-3.5">
-                    Availability
-                  </th>
-                  <th scope="col" className="px-5 py-3.5">
-                    Important Detail
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-subtle">
-                {RECEIVING_OPTIONS.map((option) => (
-                  <tr
-                    key={option.id}
-                    className={
-                      option.id === 'international' ? 'bg-status-warning-bg' : 'bg-surface-card'
-                    }
-                  >
-                    <th scope="row" className="px-5 py-4 font-semibold text-text-primary">
-                      {option.label}
-                    </th>
-                    <td className="px-5 py-4 text-text-secondary">{option.typicalTime}</td>
-                    <td className="px-5 py-4 text-text-secondary">{option.availability}</td>
-                    <td className="px-5 py-4">
-                      {option.id === 'international' ? (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-status-warning-text">
-                          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          <span>{option.importantDetail}</span>
-                        </span>
-                      ) : (
-                        <span className="text-text-secondary">{option.importantDetail}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-300 bg-status-warning-bg p-4 text-sm text-status-warning-text">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <div>
-              <p className="font-semibold">Ordering from outside the Philippines?</p>
-              <p className="mt-0.5">
-                International courier shipping is <strong>not included</strong> in PSAHelpline
-                checkout fees. You must book and pay for your own international courier (such as
-                DHL, FedEx, or LBC) to pick up and ship your certificate abroad.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            <Link
-              to="/order"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-action-primary hover:underline"
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Receiving options comparison table"
+              className="overflow-x-auto rounded-xl border border-border-subtle bg-surface-card"
             >
-              <span>Ready to continue? Start a request</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+              <table className="w-full min-w-[640px] border-collapse text-left text-base">
+                <thead>
+                  <tr className="border-b border-border-subtle bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                    <th scope="col" className="px-6 py-4">
+                      Option
+                    </th>
+                    <th scope="col" className="px-6 py-4">
+                      Typical Time
+                    </th>
+                    <th scope="col" className="px-6 py-4">
+                      Availability
+                    </th>
+                    <th scope="col" className="px-6 py-4">
+                      Important Detail
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle">
+                  {RECEIVING_OPTIONS.map((option) => (
+                    <tr
+                      key={option.id}
+                      className={
+                        option.id === 'international' ? 'bg-status-warning-bg' : 'bg-surface-card'
+                      }
+                    >
+                      <th scope="row" className="px-6 py-4 text-sm font-semibold text-text-primary">
+                        {option.label}
+                      </th>
+                      <td className="px-6 py-4 text-sm text-text-secondary">{option.typicalTime}</td>
+                      <td className="px-6 py-4 text-sm text-text-secondary">
+                        {option.availability}
+                      </td>
+                      <td className="px-6 py-4 text-sm">
+                        {option.id === 'international' ? (
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-status-warning-text">
+                            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>{option.importantDetail}</span>
+                          </span>
+                        ) : (
+                          <span className="text-text-secondary">{option.importantDetail}</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-300 bg-status-warning-bg p-4 text-sm text-status-warning-text">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">Ordering from outside the Philippines?</p>
+                <p className="mt-0.5 leading-relaxed">
+                  International courier shipping is <strong>not included</strong> in PSAHelpline
+                  checkout fees. You must book and pay for your own international courier (such as
+                  DHL, FedEx, or LBC) to pick up and ship your certificate abroad.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 text-center">
+              <Link
+                to="/order"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-base font-semibold text-action-primary underline underline-offset-4 hover:text-action-primary-hover"
+              >
+                <span>Ready to continue? Start a request</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 5. How It Works (Restyled in Slice D3) */}
-      <section className="border-b border-border-subtle bg-surface-page">
-        <div className="mx-auto max-w-5xl px-6 py-14">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-text-primary">How it works</h2>
-            <p className="mt-1.5 text-sm text-text-secondary">
+      {/* 5. How It Works — Open numbered process steps + visible delay qualifier */}
+      <section className="border-b border-border-subtle bg-surface-subtle py-12 md:py-20">
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-[28px] font-bold uppercase leading-9 tracking-tight text-text-primary md:text-[40px] md:leading-[48px]">
+              How it works
+            </h2>
+            <p className="mt-2 text-base font-medium text-text-secondary md:text-lg">
               Request your PSA certificate in four straightforward steps.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mx-auto mt-10 grid max-w-5xl gap-8 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
             {PROCESS_STEPS.map((item) => (
-              <div
-                key={item.number}
-                className="rounded-xl border border-border-subtle bg-surface-subtle p-5"
-              >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-action-primary text-sm font-bold text-text-on-dark">
+              <li key={item.number} className="flex flex-col items-start">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-action-primary font-heading text-base font-bold text-text-on-dark">
                   {item.number}
                 </span>
-                <h3 className="mt-4 text-base font-bold text-text-primary">{item.title}</h3>
+                <h3 className="mt-4 font-heading text-lg font-bold text-text-primary">
+                  {item.title}
+                </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
                   {item.description}
                 </p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
 
-          <div className="mt-6 rounded-xl border border-border-subtle bg-surface-subtle p-4 text-sm text-text-secondary">
-            <p>
-              <strong className="text-text-primary">Processing &amp; delay notice:</strong> Some
+          <div className="mx-auto mt-10 max-w-5xl rounded-xl border border-border-brand bg-status-info-bg p-4 text-sm text-status-info-text">
+            <p className="leading-relaxed">
+              <strong className="font-semibold">Processing &amp; delay notice:</strong> Some
               requests require identity verification or additional manual review by the PSA (for
-              example, late registrations, blurred records, or national holidays), which may extend
-              release times.
+              example, late registrations, blurred records, or national holidays), which can delay
+              PSA document release before your chosen delivery or pickup timeline (such as 3–8
+              working days for home delivery) begins.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 6. Authorized and Secure (Restyled in Slice D3) */}
-      <section className="border-b border-border-subtle bg-surface-subtle">
-        <div className="mx-auto max-w-5xl px-6 py-14">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-text-primary">
+      {/* 6. Authorized and Secure — Concise, attributable PSA partner & privacy details */}
+      <section className="border-b border-border-subtle bg-surface-page py-12 md:py-20">
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-[28px] font-bold uppercase leading-9 tracking-tight text-text-primary md:text-[40px] md:leading-[48px]">
               Authorized and secure
             </h2>
-            <p className="mt-1.5 text-sm text-text-secondary">
-              Know who is handling your civil registry request and how your personal details are
-              protected.
+            <p className="mt-2 text-base font-medium text-text-secondary md:text-lg">
+              Know who handles your civil registry request and how your details are protected.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <div className="rounded-xl border border-border-subtle bg-surface-card p-6">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-5 w-5 text-status-success-text" aria-hidden="true" />
-                <h3 className="text-base font-bold text-text-primary">Authorized PSA service</h3>
+          <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:mt-12 md:grid-cols-2">
+            <div className="rounded-xl border border-border-subtle bg-surface-subtle p-6">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2
+                    className="h-5 w-5 shrink-0 text-status-success-text"
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-heading text-lg font-bold text-text-primary">
+                    Authorized PSA service
+                  </h3>
+                </div>
+                <img
+                  src={psaLogoImg}
+                  alt="Philippine Statistics Authority seal"
+                  className="h-10 w-auto shrink-0 object-contain"
+                />
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
-                PSAHelpline.ph is operated by <strong>Pilipinas Teleserv</strong>, a private
-                service provider officially authorized by the Philippine Statistics Authority (PSA)
-                to accept and deliver online civil registry requests.
+              <p className="mt-3 text-base leading-relaxed text-text-secondary">
+                PSAHelpline.ph is operated by{' '}
+                <strong className="font-semibold text-text-primary">Pilipinas Teleserv</strong>, a
+                private service provider officially authorized by the Philippine Statistics
+                Authority (PSA) to accept and deliver online civil registry requests.
               </p>
             </div>
 
-            <div className="rounded-xl border border-border-subtle bg-surface-card p-6">
+            <div className="rounded-xl border border-border-subtle bg-surface-subtle p-6">
               <div className="flex items-center gap-2.5">
-                <Lock className="h-5 w-5 text-action-primary" aria-hidden="true" />
-                <h3 className="text-base font-bold text-text-primary">
+                <Lock className="h-5 w-5 shrink-0 text-action-primary" aria-hidden="true" />
+                <h3 className="font-heading text-lg font-bold text-text-primary">
                   Your information is protected
                 </h3>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
+              <p className="mt-3 text-base leading-relaxed text-text-secondary">
                 Identity checks and valid government ID requirements help ensure sensitive civil
                 registry certificates are released only to eligible owners and authorized
                 requesters.
@@ -433,110 +451,118 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. FAQ Preview (Restyled in Slice D3) */}
+      {/* 7. FAQ Preview — Pale green tint + full-width accessible accordion */}
       <section
         id="faqs"
         tabIndex={-1}
-        className="scroll-mt-20 border-b border-border-subtle bg-surface-page focus:outline-none"
+        className="scroll-mt-20 border-b border-border-subtle bg-surface-tint py-12 focus:outline-none md:py-20"
       >
-        <div className="mx-auto max-w-5xl px-6 py-14">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-text-primary">
-                Frequently asked questions
-              </h2>
-              <p className="mt-1.5 text-sm text-text-secondary">
-                Quick answers about fees, cash payments, delivery timelines, and international
-                orders.
-              </p>
-            </div>
-            <Link
-              to="/faqs"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-action-primary hover:underline"
-            >
-              <span>View all FAQs</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-[28px] font-bold uppercase leading-9 tracking-tight text-text-primary md:text-[40px] md:leading-[48px]">
+              Frequently asked questions
+            </h2>
+            <p className="mt-2 text-base font-medium text-text-secondary md:text-lg">
+              Quick answers about fees, cash payments, delivery timelines, and international orders.
+            </p>
           </div>
 
-          <div className="mt-8 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface-card">
-            {previewFaqs.map((faq) => {
-              const isOpen = openFaqId === faq.id;
-              const triggerId = `home-faq-trigger-${faq.id}`;
-              const panelId = `home-faq-panel-${faq.id}`;
-              return (
-                <div key={faq.id}>
-                  <h3 className="m-0">
-                    <button
-                      id={triggerId}
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                      className="flex min-h-[48px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-text-primary hover:bg-surface-tint"
-                    >
-                      <span>{faq.question}</span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-text-secondary transition-transform ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </h3>
-                  {isOpen && (
-                    <div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={triggerId}
-                      className="px-5 pb-4 text-base leading-relaxed text-text-secondary"
-                    >
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div className="mx-auto mt-10 max-w-4xl md:mt-12">
+            <div className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface-card">
+              {previewFaqs.map((faq) => {
+                const isOpen = openFaqId === faq.id;
+                const triggerId = `home-faq-trigger-${faq.id}`;
+                const panelId = `home-faq-panel-${faq.id}`;
+                return (
+                  <div key={faq.id}>
+                    <h3 className="m-0">
+                      <button
+                        id={triggerId}
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                        className="flex min-h-[52px] w-full items-center justify-between gap-4 px-6 py-4 text-left text-base font-semibold text-text-primary transition-colors hover:bg-surface-tint"
+                      >
+                        <span>{faq.question}</span>
+                        <ChevronDown
+                          className={`h-5 w-5 shrink-0 text-text-secondary transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </h3>
+                    {isOpen && (
+                      <div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={triggerId}
+                        className="px-6 pb-5 text-base leading-6 text-text-secondary"
+                      >
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 text-center">
+              <Link
+                to="/faqs"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-base font-semibold text-action-primary underline underline-offset-4 hover:text-action-primary-hover"
+              >
+                <span>View all FAQs</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 8. Need Help? (Restyled in Slice D3) */}
+      {/* 8. Need Help? — Clean white support entry points */}
       <section
         id="need-help"
         tabIndex={-1}
-        className="scroll-mt-20 bg-surface-subtle focus:outline-none"
+        className="scroll-mt-20 bg-surface-page py-12 focus:outline-none md:py-20"
       >
-        <div className="mx-auto max-w-5xl px-6 py-14">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-text-primary">Need help?</h2>
-            <p className="mt-1.5 text-sm text-text-secondary">
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-heading text-[28px] font-bold uppercase leading-9 tracking-tight text-text-primary md:text-[40px] md:leading-[48px]">
+              Need help?
+            </h2>
+            <p className="mt-2 text-base font-medium text-text-secondary md:text-lg">
               Check your order status, call customer support, or browse the Help Center.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-card p-6">
+          <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:mt-12 md:grid-cols-3">
+            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-subtle p-6">
               <div>
                 <Search className="h-6 w-6 text-action-primary" aria-hidden="true" />
-                <h3 className="mt-4 text-base font-bold text-text-primary">Track application</h3>
-                <p className="mt-1.5 text-sm text-text-secondary">
+                <h3 className="mt-4 font-heading text-lg font-bold text-text-primary">
+                  Track application
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
                   View the current processing or delivery stage of your PSA request using your
                   Reference Number.
                 </p>
               </div>
               <Link
                 to="/track"
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action-primary px-4 py-2.5 text-sm font-semibold text-text-on-dark hover:bg-action-primary-hover"
+                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action-primary px-4 py-2.5 text-sm font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
               >
                 Check status
               </Link>
             </div>
 
-            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-card p-6">
+            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-subtle p-6">
               <div>
                 <Phone className="h-6 w-6 text-action-primary" aria-hidden="true" />
-                <h3 className="mt-4 text-base font-bold text-text-primary">Contact support</h3>
+                <h3 className="mt-4 font-heading text-lg font-bold text-text-primary">
+                  Contact support
+                </h3>
                 <p className="mt-1.5 text-base font-semibold text-text-primary">(02) 8737-1111</p>
                 <p className="mt-1 text-sm text-text-secondary">
                   Monday to Saturday, 8:00 AM – 5:00 PM
@@ -544,24 +570,26 @@ export default function HomePage() {
               </div>
               <a
                 href="tel:+63287371111"
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-tint"
+                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-tint"
               >
                 Call hotline
               </a>
             </div>
 
-            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-card p-6">
+            <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-surface-subtle p-6">
               <div>
                 <HelpCircle className="h-6 w-6 text-action-primary" aria-hidden="true" />
-                <h3 className="mt-4 text-base font-bold text-text-primary">Visit Help Center</h3>
-                <p className="mt-1.5 text-sm text-text-secondary">
+                <h3 className="mt-4 font-heading text-lg font-bold text-text-primary">
+                  Visit Help Center
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
                   Search detailed guides on payments, delivery delays, valid IDs, and international
                   requests.
                 </p>
               </div>
               <Link
                 to="/faqs"
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-tint"
+                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-tint"
               >
                 Open Help Center
               </Link>
