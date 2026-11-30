@@ -29,16 +29,19 @@ export default function Stepper({ currentStep }: StepperProps) {
   const progressPercent = Math.round(((activeStage + 1) / STEPPER_STAGES.length) * 100);
 
   return (
-    <nav aria-label="Order progress" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <nav
+      aria-label="Order progress"
+      className="rounded-xl border border-border-subtle bg-surface-card p-4"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-        <span className="text-blue-700">
+        <span className="text-action-primary">
           Step {activeStage + 1} of {STEPPER_STAGES.length} — {STEPPER_STAGES[activeStage]}
         </span>
-        <span className="text-slate-500">{progressPercent}% complete</span>
+        <span className="text-text-secondary">{progressPercent}% complete</span>
       </div>
 
       <div
-        className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
+        className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-surface-subtle"
         role="progressbar"
         aria-valuenow={activeStage + 1}
         aria-valuemin={1}
@@ -46,7 +49,7 @@ export default function Stepper({ currentStep }: StepperProps) {
         aria-label={`Step ${activeStage + 1} of ${STEPPER_STAGES.length}`}
       >
         <div
-          className="h-full rounded-full bg-blue-700 transition-all duration-300"
+          className="h-full rounded-full bg-action-primary transition-all duration-200"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -63,12 +66,12 @@ export default function Stepper({ currentStep }: StepperProps) {
               className="flex flex-col items-center text-center"
             >
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors ${
                   isCompleted
-                    ? 'bg-emerald-700 text-white'
+                    ? 'bg-status-success-text text-text-on-dark'
                     : isCurrent
-                      ? 'bg-blue-700 text-white ring-4 ring-blue-100'
-                      : 'border border-slate-300 bg-slate-50 text-slate-500'
+                      ? 'bg-action-primary text-text-on-dark ring-4 ring-surface-tint'
+                      : 'border border-border-control bg-surface-card text-text-secondary'
                 }`}
               >
                 {isCompleted ? <Check className="h-4 w-4" aria-hidden="true" /> : index + 1}
@@ -76,10 +79,10 @@ export default function Stepper({ currentStep }: StepperProps) {
               <span
                 className={`mt-1.5 text-[11px] leading-tight ${
                   isCurrent
-                    ? 'font-semibold text-blue-800'
+                    ? 'font-semibold text-action-primary'
                     : isCompleted
-                      ? 'font-medium text-slate-700'
-                      : 'text-slate-500'
+                      ? 'font-medium text-text-primary'
+                      : 'text-text-secondary'
                 }`}
               >
                 {label}

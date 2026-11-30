@@ -1,13 +1,6 @@
 import type { RefObject } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertCircle,
-  CheckCircle2,
-  CreditCard,
-  Info,
-  Pencil,
-  Search,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, CreditCard, Info, Pencil, Search } from 'lucide-react';
 import {
   CERTIFICATE_OPTIONS,
   PAYMENT_OPTIONS,
@@ -93,27 +86,27 @@ export default function OrderFinalSteps({
         <h1
           ref={stepHeadingRef}
           tabIndex={-1}
-          className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+          className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
         >
           Review your request
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-text-secondary">
           Double-check your details before proceeding to payment. Use <strong>Edit</strong> on any
           section to update information without losing your other entries.
         </p>
 
         <div className="mt-6 space-y-4">
           {/* Document & Receiving Summary */}
-          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+          <section className="rounded-xl border border-border-subtle bg-surface-subtle p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-text-secondary">
                 Document &amp; Receiving
               </h2>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onEditStep(0)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded px-1.5 text-xs font-semibold text-action-primary underline-offset-4 hover:bg-surface-tint hover:underline"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>Edit Document</span>
@@ -121,7 +114,7 @@ export default function OrderFinalSteps({
                 <button
                   type="button"
                   onClick={() => onEditStep(2)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded px-1.5 text-xs font-semibold text-action-primary underline-offset-4 hover:bg-surface-tint hover:underline"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>Edit Receiving</span>
@@ -130,30 +123,30 @@ export default function OrderFinalSteps({
             </div>
             <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
               <div>
-                <dt className="text-xs text-slate-500">Certificate</dt>
-                <dd className="font-semibold text-slate-900">{certOption?.name ?? '—'}</dd>
+                <dt className="text-xs text-text-secondary">Certificate</dt>
+                <dd className="font-semibold text-text-primary">{certOption?.name ?? '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Requested For</dt>
-                <dd className="font-semibold text-slate-900">{relOption?.label ?? '—'}</dd>
+                <dt className="text-xs text-text-secondary">Requested For</dt>
+                <dd className="font-semibold text-text-primary">{relOption?.label ?? '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Receiving Option</dt>
-                <dd className="font-semibold text-slate-900">{recOption?.label ?? '—'}</dd>
+                <dt className="text-xs text-text-secondary">Receiving Option</dt>
+                <dd className="font-semibold text-text-primary">{recOption?.label ?? '—'}</dd>
               </div>
             </dl>
           </section>
 
           {/* Certificate Details Summary */}
-          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+          <section className="rounded-xl border border-border-subtle bg-surface-subtle p-4">
+            <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-text-secondary">
                 Certificate Details
               </h2>
               <button
                 type="button"
                 onClick={() => onEditStep(3)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded px-1.5 text-xs font-semibold text-action-primary underline-offset-4 hover:bg-surface-tint hover:underline"
               >
                 <Pencil className="h-3 w-3" aria-hidden="true" />
                 <span>Edit</span>
@@ -161,36 +154,38 @@ export default function OrderFinalSteps({
             </div>
             <dl className="mt-3 grid gap-2.5 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-slate-500">Certificate Owner</dt>
-                <dd className="font-semibold text-slate-900">{ownerFullName || '—'}</dd>
+                <dt className="text-xs text-text-secondary">Certificate Owner</dt>
+                <dd className="font-semibold text-text-primary">{ownerFullName || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Sex Recorded at Birth</dt>
-                <dd className="font-semibold capitalize text-slate-900">
+                <dt className="text-xs text-text-secondary">Sex Recorded at Birth</dt>
+                <dd className="font-semibold capitalize text-text-primary">
                   {draft.details.sexAtBirth || '—'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">{eventDateLabel}</dt>
-                <dd className="font-semibold text-slate-900">{draft.details.dateOfEvent || '—'}</dd>
+                <dt className="text-xs text-text-secondary">{eventDateLabel}</dt>
+                <dd className="font-semibold text-text-primary">
+                  {draft.details.dateOfEvent || '—'}
+                </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">{eventPlaceLabel}</dt>
-                <dd className="font-semibold text-slate-900">
+                <dt className="text-xs text-text-secondary">{eventPlaceLabel}</dt>
+                <dd className="font-semibold text-text-primary">
                   {draft.details.placeOfEvent || '—'}
                 </dd>
               </div>
               {draft.certificateType === 'birth' && (
                 <>
                   <div>
-                    <dt className="text-xs text-slate-500">Mother&apos;s Maiden Name</dt>
-                    <dd className="font-semibold text-slate-900">
+                    <dt className="text-xs text-text-secondary">Mother&apos;s Maiden Name</dt>
+                    <dd className="font-semibold text-text-primary">
                       {draft.details.motherMaidenName || '—'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">Father&apos;s Full Name</dt>
-                    <dd className="font-semibold text-slate-900">
+                    <dt className="text-xs text-text-secondary">Father&apos;s Full Name</dt>
+                    <dd className="font-semibold text-text-primary">
                       {draft.details.fatherName?.trim() || 'Not specified'}
                     </dd>
                   </div>
@@ -198,19 +193,19 @@ export default function OrderFinalSteps({
               )}
               {draft.certificateType === 'marriage' && (
                 <div>
-                  <dt className="text-xs text-slate-500">Spouse&apos;s Full Name</dt>
-                  <dd className="font-semibold text-slate-900">
+                  <dt className="text-xs text-text-secondary">Spouse&apos;s Full Name</dt>
+                  <dd className="font-semibold text-text-primary">
                     {draft.details.spouseName || '—'}
                   </dd>
                 </div>
               )}
               <div>
-                <dt className="text-xs text-slate-500">Purpose</dt>
-                <dd className="font-semibold text-slate-900">{draft.details.purpose || '—'}</dd>
+                <dt className="text-xs text-text-secondary">Purpose</dt>
+                <dd className="font-semibold text-text-primary">{draft.details.purpose || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Copies</dt>
-                <dd className="font-semibold text-slate-900">
+                <dt className="text-xs text-text-secondary">Copies</dt>
+                <dd className="font-semibold text-text-primary">
                   {draft.details.copies} {draft.details.copies === 1 ? 'copy' : 'copies'}
                 </dd>
               </div>
@@ -218,16 +213,16 @@ export default function OrderFinalSteps({
           </section>
 
           {/* Contact & Delivery Summary */}
-          <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+          <section className="rounded-xl border border-border-subtle bg-surface-subtle p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-text-secondary">
                 Contact &amp; Delivery
               </h2>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onEditStep(4)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded px-1.5 text-xs font-semibold text-action-primary underline-offset-4 hover:bg-surface-tint hover:underline"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>Edit Contact</span>
@@ -235,7 +230,7 @@ export default function OrderFinalSteps({
                 <button
                   type="button"
                   onClick={() => onEditStep(5)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded px-1.5 text-xs font-semibold text-action-primary underline-offset-4 hover:bg-surface-tint hover:underline"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>Edit Delivery</span>
@@ -244,17 +239,17 @@ export default function OrderFinalSteps({
             </div>
             <dl className="mt-3 grid gap-2.5 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-slate-500">Requester Name</dt>
-                <dd className="font-semibold text-slate-900">{draft.contact.fullName || '—'}</dd>
+                <dt className="text-xs text-text-secondary">Requester Name</dt>
+                <dd className="font-semibold text-text-primary">{draft.contact.fullName || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Mobile &amp; Email</dt>
-                <dd className="font-semibold text-slate-900">
+                <dt className="text-xs text-text-secondary">Mobile &amp; Email</dt>
+                <dd className="font-semibold text-text-primary">
                   {draft.contact.mobileNumber} · {draft.contact.email}
                 </dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-xs text-slate-500">
+                <dt className="text-xs text-text-secondary">
                   {method === 'branch_pickup'
                     ? 'Pickup Branch'
                     : method === 'e_certificate'
@@ -263,7 +258,7 @@ export default function OrderFinalSteps({
                         ? 'Destination Country'
                         : 'Delivery Address'}
                 </dt>
-                <dd className="font-semibold text-slate-900">
+                <dd className="font-semibold text-text-primary">
                   {method === 'branch_pickup'
                     ? draft.delivery.pickupBranch || '—'
                     : method === 'e_certificate'
@@ -277,44 +272,45 @@ export default function OrderFinalSteps({
           </section>
 
           {/* Fee Breakdown */}
-          <section className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-blue-800">
+          <section className="rounded-xl border-2 border-border-brand bg-surface-tint p-4">
+            <h2 className="text-xs font-bold uppercase tracking-wide text-action-primary">
               Fee Breakdown
             </h2>
-            <div className="mt-2.5 flex items-center justify-between text-sm text-slate-700">
+            <div className="mt-2.5 flex items-center justify-between text-sm text-text-secondary">
               <span>
                 {certOption?.name ?? 'PSA Certificate'} ({recOption?.label ?? 'Delivery'}) ×{' '}
                 {draft.details.copies}
               </span>
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-text-primary">
                 ₱{unitPrice}.00 × {draft.details.copies}
               </span>
             </div>
-            <div className="mt-2.5 flex items-center justify-between border-t border-blue-200 pt-2.5 text-base font-bold text-slate-900">
+            <div className="mt-2.5 flex items-center justify-between border-t border-border-brand pt-2.5 text-base font-bold text-text-primary">
               <span>Total Amount Due</span>
-              <span className="text-blue-800">₱{totalAmount}.00</span>
+              <span className="font-heading text-xl text-action-primary">₱{totalAmount}.00</span>
             </div>
           </section>
 
           {/* Required Agreements */}
           <div className="space-y-3 pt-2">
             <div>
-              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-800">
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 text-sm text-text-primary">
                 <input
                   type="checkbox"
                   checked={draft.agreements.accuracyConfirmed}
                   aria-required="true"
+                  aria-invalid={Boolean(errors.accuracyConfirmed)}
                   onChange={(e) => {
                     updateOrder({
                       agreements: { ...draft.agreements, accuracyConfirmed: e.target.checked },
                     });
                     clearError('accuracyConfirmed');
                   }}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-700"
+                  className="mt-0.5 h-4 w-4 rounded border-border-control accent-action-primary"
                 />
                 <span>
                   I confirm that all information provided above is accurate.
-                  <span className="ml-1 text-red-600" aria-hidden="true">
+                  <span className="ml-1 text-status-error-text" aria-hidden="true">
                     *
                   </span>
                   <span className="sr-only"> (required)</span>
@@ -323,7 +319,7 @@ export default function OrderFinalSteps({
               {errors.accuracyConfirmed && (
                 <p
                   role="alert"
-                  className="mt-1 flex items-center gap-1.5 text-xs font-medium text-red-600"
+                  className="mt-1 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
                 >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{errors.accuracyConfirmed}</span>
@@ -332,22 +328,23 @@ export default function OrderFinalSteps({
             </div>
 
             <div>
-              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-800">
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 text-sm text-text-primary">
                 <input
                   type="checkbox"
                   checked={draft.agreements.termsAccepted}
                   aria-required="true"
+                  aria-invalid={Boolean(errors.termsAccepted)}
                   onChange={(e) => {
                     updateOrder({
                       agreements: { ...draft.agreements, termsAccepted: e.target.checked },
                     });
                     clearError('termsAccepted');
                   }}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-700"
+                  className="mt-0.5 h-4 w-4 rounded border-border-control accent-action-primary"
                 />
                 <span>
                   I accept the User Agreement and acknowledge the Privacy Policy.
-                  <span className="ml-1 text-red-600" aria-hidden="true">
+                  <span className="ml-1 text-status-error-text" aria-hidden="true">
                     *
                   </span>
                   <span className="sr-only"> (required)</span>
@@ -356,7 +353,7 @@ export default function OrderFinalSteps({
               {errors.termsAccepted && (
                 <p
                   role="alert"
-                  className="mt-1 flex items-center gap-1.5 text-xs font-medium text-red-600"
+                  className="mt-1 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
                 >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{errors.termsAccepted}</span>
@@ -376,33 +373,33 @@ export default function OrderFinalSteps({
         <h1
           ref={stepHeadingRef}
           tabIndex={-1}
-          className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+          className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
         >
           Payment
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-text-secondary">
           Choose your preferred payment method below. Instructions update automatically based on
           your selection.
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-5 py-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-border-brand bg-surface-tint px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <CreditCard className="h-5 w-5 text-blue-700" aria-hidden="true" />
+            <CreditCard className="h-5 w-5 text-action-primary" aria-hidden="true" />
             <div>
-              <p className="text-xs font-medium text-slate-600">Amount due</p>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-xs font-medium text-text-secondary">Amount due</p>
+              <p className="text-sm font-semibold text-text-primary">
                 {certOption?.name ?? 'PSA Certificate'} · {draft.details.copies}{' '}
                 {draft.details.copies === 1 ? 'copy' : 'copies'}
               </p>
             </div>
           </div>
-          <p className="text-2xl font-bold text-blue-800">₱{totalAmount}.00</p>
+          <p className="font-heading text-2xl font-bold text-action-primary">₱{totalAmount}.00</p>
         </div>
 
-        <fieldset disabled={isProcessingPayment} className="mt-6 disabled:opacity-60">
-          <legend className="mb-3 text-sm font-semibold text-slate-800">
+        <fieldset disabled={isProcessingPayment} className="mt-6">
+          <legend className="mb-3 text-sm font-semibold text-text-primary">
             Choose a payment method
-            <span className="ml-1 text-red-600" aria-hidden="true">
+            <span className="ml-1 text-status-error-text" aria-hidden="true">
               *
             </span>
             <span className="sr-only"> (required)</span>
@@ -413,12 +410,12 @@ export default function OrderFinalSteps({
               return (
                 <label
                   key={option.id}
-                  className={`flex items-start gap-3 rounded-xl border p-4 transition ${
-                    isProcessingPayment ? 'cursor-not-allowed' : 'cursor-pointer'
-                  } ${
-                    isSelected
-                      ? 'border-blue-700 bg-blue-50/60 ring-1 ring-blue-700'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                  className={`flex min-h-[56px] items-start gap-3 rounded-xl border p-4 transition-colors ${
+                    isProcessingPayment
+                      ? 'cursor-not-allowed border-border-subtle bg-surface-subtle text-text-secondary'
+                      : isSelected
+                        ? 'cursor-pointer border-2 border-action-primary bg-surface-tint'
+                        : 'cursor-pointer border-border-subtle bg-surface-card hover:border-border-control hover:bg-surface-tint/40'
                   }`}
                 >
                   <input
@@ -427,15 +424,25 @@ export default function OrderFinalSteps({
                     value={option.id}
                     checked={isSelected}
                     aria-required="true"
+                    aria-invalid={Boolean(errors.paymentMethod)}
                     onChange={() => {
                       updateOrder({ paymentMethod: option.id });
                       clearError('paymentMethod');
                     }}
-                    className="mt-0.5 h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
+                    className="mt-0.5 h-4 w-4 accent-action-primary"
                   />
-                  <div>
-                    <span className="block text-sm font-bold text-slate-900">{option.label}</span>
-                    <span className="mt-0.5 block text-xs text-slate-600">{option.subtitle}</span>
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-text-primary">{option.label}</span>
+                      {isSelected && (
+                        <span className="rounded-full bg-action-primary px-2 py-0.5 text-[11px] font-semibold text-text-on-dark">
+                          Selected
+                        </span>
+                      )}
+                    </div>
+                    <span className="mt-0.5 block text-xs text-text-secondary">
+                      {option.subtitle}
+                    </span>
                   </div>
                 </label>
               );
@@ -444,23 +451,23 @@ export default function OrderFinalSteps({
         </fieldset>
 
         {selectedPayment && (
-          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Info className="h-4 w-4 text-blue-700" aria-hidden="true" />
+          <div className="mt-5 rounded-xl border border-border-subtle bg-surface-subtle p-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-text-primary">
+              <Info className="h-4 w-4 text-action-primary" aria-hidden="true" />
               <span>How to pay with {selectedPayment.label}</span>
             </div>
-            <ul className="mt-2.5 space-y-1.5 text-sm text-slate-700">
+            <ul className="mt-2.5 space-y-1.5 text-sm text-text-secondary">
               {selectedPayment.instructions.map((line) => (
                 <li key={line} className="flex items-start gap-2">
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-blue-700"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-action-primary"
                     aria-hidden="true"
                   />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-text-secondary">
               Demo Prototype Notice: No real payment or charge will be processed.
             </p>
           </div>
@@ -469,7 +476,7 @@ export default function OrderFinalSteps({
         {errors.paymentMethod && (
           <p
             role="alert"
-            className="mt-4 flex items-center gap-1.5 text-sm font-medium text-red-600"
+            className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{errors.paymentMethod}</span>
@@ -485,20 +492,20 @@ export default function OrderFinalSteps({
 
   return (
     <div className="py-2 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-status-success-bg text-status-success-text">
         <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
       </div>
 
       <h1
         ref={stepHeadingRef}
         tabIndex={-1}
-        className="mt-4 text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+        className="mt-4 font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px]"
       >
         Request received
       </h1>
-      <p className="mt-1.5 text-sm text-slate-600">
+      <p className="mt-1.5 text-sm text-text-secondary">
         Your request for a{' '}
-        <span className="font-semibold text-slate-900">
+        <span className="font-semibold text-text-primary">
           {confirmedCert?.name ?? 'PSA certificate'}
         </span>{' '}
         has been submitted.
@@ -506,51 +513,51 @@ export default function OrderFinalSteps({
 
       {submittedOrder && (
         <>
-          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-left">
-            <div className="border-b border-slate-200 pb-3 text-center">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="mt-6 rounded-xl border border-border-subtle bg-surface-subtle p-5 text-left">
+            <div className="border-b border-border-subtle pb-3 text-center">
+              <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
                 Reference / Transaction ID
               </p>
-              <p className="mt-1 font-mono text-xl font-bold text-blue-800">
+              <p className="mt-1 select-all font-mono text-xl font-bold text-action-primary">
                 {submittedOrder.referenceNumber}
               </p>
             </div>
 
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-slate-500">Estimated Delivery / Release</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">
+                <dt className="text-xs text-text-secondary">Estimated Delivery / Release</dt>
+                <dd className="mt-0.5 font-semibold text-text-primary">
                   {submittedOrder.estimatedDelivery}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Payment Method</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">
+                <dt className="text-xs text-text-secondary">Payment Method</dt>
+                <dd className="mt-0.5 font-semibold text-text-primary">
                   {confirmedPayment?.label ?? submittedOrder.paymentMethod}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Email</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">
+                <dt className="text-xs text-text-secondary">Email</dt>
+                <dd className="mt-0.5 font-semibold text-text-primary">
                   {submittedOrder.contactEmail}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Mobile No.</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">
+                <dt className="text-xs text-text-secondary">Mobile No.</dt>
+                <dd className="mt-0.5 font-semibold text-text-primary">
                   {submittedOrder.contactMobile}
                 </dd>
               </div>
-              <div className="sm:col-span-2 flex items-center justify-between border-t border-slate-200 pt-3">
-                <dt className="text-sm font-semibold text-slate-700">Amount Paid</dt>
-                <dd className="text-lg font-bold text-emerald-700">
+              <div className="flex items-center justify-between border-t border-border-subtle pt-3 sm:col-span-2">
+                <dt className="text-sm font-semibold text-text-secondary">Amount Paid</dt>
+                <dd className="font-heading text-lg font-bold text-status-success-text">
                   ₱{submittedOrder.totalAmount}.00
                 </dd>
               </div>
             </dl>
 
             {submittedOrder.paymentMethod === 'otc_cash' && (
-              <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+              <div className="mt-4 rounded-lg border border-amber-300 bg-status-warning-bg p-3 text-xs text-status-warning-text">
                 <strong>Over-the-Counter Reminder:</strong> Present Reference ID{' '}
                 <span className="font-mono font-bold">{submittedOrder.referenceNumber}</span> at any
                 7-Eleven (CLiQQ) or Palawan Pawnshop branch within 48 hours to complete cash
@@ -562,14 +569,14 @@ export default function OrderFinalSteps({
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               to={`/track?ref=${encodeURIComponent(submittedOrder.referenceNumber)}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-action-primary px-5 py-2.5 text-sm font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               <span>Track this request</span>
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-tint"
             >
               Return to Home
             </Link>

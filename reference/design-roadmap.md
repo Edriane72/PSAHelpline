@@ -101,13 +101,13 @@ Execute **one slice per prompt** in strict order. Do not advance to the next sli
 - **Figma / Spec Reference:** `design.md §7, §8`
 - **Target Files:** `src/pages/OrderFlowPage.tsx`, `src/pages/order/OrderMiddleSteps.tsx`, `src/pages/order/OrderFinalSteps.tsx`, `src/components/Stepper.tsx`, `src/components/FormField.tsx`
 - **Depends on:** Slice D3.
-- [ ] Restyle `/order` shell (`720–800px` centered column on clean light surface, compact brand header, `psahelpline-logo.svg`).
-- [ ] **Truthful Exit Wording (`design.md §8`):** Rename `"Save and Exit"` to **`"Exit request"`** and make the confirmation prompt clearly state that entered information will be cleared (since the draft lives in memory).
-- [ ] Restyle `Stepper.tsx` to green active/completed indicators (`#177E23` / `#166534`) with compact stage readout on narrow screens (`Step X of 7 — Stage Name`).
-- [ ] Restyle `FormField.tsx` and all wizard controls to `48px` min-height, `8px` radius, `#878787` neutral borders, `#177E23` selected card borders + visible checked markers, and status tokens (`#B91C1C`/`#FEF2F2` errors, `#854D0E`/`#FEFCE8` warnings, `#166534`/`#F0FDF4` verified/confirmation states).
-- [ ] Move focus to the first invalid control (or accessible error summary) when submit-time validation fails on `Continue`.
+- [x] Restyle `/order` shell (`720–800px` centered column on clean light surface, compact brand header, `psahelpline-logo.svg`).
+- [x] **Truthful Exit Wording (`design.md §8`):** Rename `"Save and Exit"` to **`"Exit request"`** and make the confirmation prompt clearly state that entered information will be cleared (since the draft lives in memory).
+- [x] Restyle `Stepper.tsx` to green active/completed indicators (`#177E23` / `#166534`) with compact stage readout on narrow screens (`Step X of 7 — Stage Name`).
+- [x] Restyle `FormField.tsx` and all wizard controls to `48px` min-height, `8px` radius, `#878787` neutral borders, `#177E23` selected card borders + visible checked markers, and status tokens (`#B91C1C`/`#FEF2F2` errors, `#854D0E`/`#FEFCE8` warnings, `#166534`/`#F0FDF4` verified/confirmation states).
+- [x] Move focus to the first invalid control (or accessible error summary) when submit-time validation fails on `Continue`.
 - [ ] Optional: display extracted payment badges (`src/assets/payments/*.png`) on Step 8 if approved by the team.
-- [ ] **Verification Gate:** `npx tsc --noEmit` passes; complete `T1`, `T2`, `T3`, and `T5` end-to-end; verify zero legacy `blue-700` wizard buttons remain.
+- [x] **Verification Gate:** `npx tsc --noEmit` passes; complete `T1`, `T2`, `T3`, and `T5` end-to-end; verify zero legacy `blue-700` wizard buttons remain.
 
 ### Slice D5 — Order Tracker, FAQs, Responsive QA & Doc Sync
 - **Figma / Spec Reference:** `design.md §8, §9, §11`

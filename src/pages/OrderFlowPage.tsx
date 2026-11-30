@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  FileCheck2,
   Info,
   Loader2,
 } from 'lucide-react';
@@ -21,6 +20,8 @@ import {
   getUnitPrice,
 } from '../mockData';
 import type { CertificateType, SubmittedOrder } from '../types';
+import psaLogoImg from '../assets/branding/psa-logo.png';
+import psaHelplineLogo from '../assets/branding/psahelpline-logo.svg';
 
 const VALID_DOC_TYPES = new Set<string>(['birth', 'marriage', 'death', 'cenomar', 'cenodeath']);
 
@@ -39,6 +40,7 @@ export default function OrderFlowPage() {
   const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
   const [submittedOrder, setSubmittedOrder] = useState<SubmittedOrder | null>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
   const prevStepRef = useRef<number>(0);
   const paymentTimerRef = useRef<number | null>(null);
 
@@ -69,12 +71,24 @@ export default function OrderFlowPage() {
     }
   }, [step]);
 
-  const selectedCertificate = CERTIFICATE_OPTIONS.find((c) => c.id === draft.certificateType) ?? null;
+  const selectedCertificate =
+    CERTIFICATE_OPTIONS.find((c) => c.id === draft.certificateType) ?? null;
   const isInvalidDeathSelf = draft.certificateType === 'death' && draft.relationship === 'self';
 
-  const handleSaveAndExit = () => {
+  const focusFirstError = () => {
+    window.requestAnimationFrame(() => {
+      const invalidControl = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+      if (invalidControl) {
+        invalidControl.focus();
+      } else {
+        errorSummaryRef.current?.focus();
+      }
+    });
+  };
+
+  const handleExitRequest = () => {
     const confirmed = window.confirm(
-      'Exit this certificate request? Your current form entries will be cleared.',
+      'Exit this request? Your entered details are not saved and will be cleared.',
     );
     if (confirmed) {
       resetOrder();
@@ -103,8 +117,15 @@ export default function OrderFlowPage() {
     }
 
     if (targetStep === 3) {
-      const { ownerName, sexAtBirth, dateOfEvent, placeOfEvent, motherMaidenName, spouseName, purpose } =
-        draft.details;
+      const {
+        ownerName,
+        sexAtBirth,
+        dateOfEvent,
+        placeOfEvent,
+        motherMaidenName,
+        spouseName,
+        purpose,
+      } = draft.details;
       if (!ownerName.firstName.trim()) {
         nextErrors.firstName = 'Please enter the first name.';
       }
@@ -226,6 +247,7 @@ export default function OrderFlowPage() {
     const stepErrors = validateStep(8);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
+      focusFirstError();
       return;
     }
 
@@ -286,6 +308,7 @@ export default function OrderFlowPage() {
     const stepErrors = validateStep(step);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
+      focusFirstError();
       return;
     }
 
@@ -308,6 +331,7 @@ export default function OrderFlowPage() {
     const stepErrors = validateStep(step);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
+      focusFirstError();
       return;
     }
 
@@ -342,51 +366,74 @@ export default function OrderFlowPage() {
     });
   };
 
+  const errorEntries = Object.values(errors);
+
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-surface-subtle text-text-primary">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-blue-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-action-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-text-on-dark"
       >
         Skip to main content
       </a>
 
-      {/* Focused Wizard Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-4">
+      {/* Focused White Wizard Header */}
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface-page">
+        <div className="mx-auto flex max-w-[780px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 hover:text-blue-700"
+            className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg hover:opacity-85"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700 text-white">
-              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span>
-              PSAHelpline<span className="text-blue-700">.ph</span>
-            </span>
+            <img src={psaLogoImg} alt="" className="h-9 w-9 shrink-0 object-contain" />
+            <img
+              src={psaHelplineLogo}
+              alt="PSAHelpline.ph"
+              className="h-5 w-auto shrink-0 sm:h-6"
+            />
           </Link>
 
           <button
             type="button"
-            onClick={handleSaveAndExit}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+            onClick={handleExitRequest}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-tint"
           >
-            Save and Exit
+            Exit request
           </button>
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-6 py-8">
+      <main id="main-content" className="mx-auto w-full max-w-[780px] flex-1 px-4 py-8 sm:px-6">
         {step < 9 && <Stepper currentStep={step} />}
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="mt-6 rounded-xl border border-border-subtle bg-surface-card p-6 sm:p-8">
           {step < 9 && (
-            <p className="mb-4 text-xs text-slate-500">
-              <span className="font-semibold text-red-600" aria-hidden="true">
+            <p className="mb-4 text-xs text-text-secondary">
+              <span className="font-semibold text-status-error-text" aria-hidden="true">
                 *
               </span>{' '}
               Required field
             </p>
+          )}
+
+          {errorEntries.length > 0 && (
+            <div
+              ref={errorSummaryRef}
+              tabIndex={-1}
+              role="alert"
+              className="mb-6 rounded-xl border border-red-300 bg-status-error-bg p-4 text-sm text-status-error-text focus:outline-none"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">Please review the highlighted fields before continuing.</p>
+                  <p className="mt-0.5 text-xs">
+                    {errorEntries.length === 1
+                      ? errorEntries[0]
+                      : `${errorEntries.length} fields require attention below.`}
+                  </p>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* Step 0: Document Selection */}
@@ -395,19 +442,19 @@ export default function OrderFlowPage() {
               <h1
                 ref={stepHeadingRef}
                 tabIndex={-1}
-                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+                className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
               >
                 What document do you need?
               </h1>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-text-secondary">
                 You can request one certificate type at a time. Select an option below to see
                 upfront unit pricing.
               </p>
 
               <fieldset className="mt-6">
-                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                <legend className="mb-3 text-sm font-semibold text-text-primary">
                   Select a PSA certificate
-                  <span className="ml-1 text-red-600" aria-hidden="true">
+                  <span className="ml-1 text-status-error-text" aria-hidden="true">
                     *
                   </span>
                   <span className="sr-only"> (required)</span>
@@ -418,10 +465,10 @@ export default function OrderFlowPage() {
                     return (
                       <label
                         key={cert.id}
-                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-colors ${
                           isSelected
-                            ? 'border-blue-700 bg-blue-50/60 ring-1 ring-blue-700'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                            ? 'border-2 border-action-primary bg-surface-tint'
+                            : 'border-border-subtle bg-surface-card hover:border-border-control hover:bg-surface-tint/40'
                         }`}
                       >
                         <input
@@ -430,6 +477,7 @@ export default function OrderFlowPage() {
                           value={cert.id}
                           checked={isSelected}
                           aria-required="true"
+                          aria-invalid={Boolean(errors.certificateType)}
                           onChange={() => {
                             const purposeStillValid = cert.purposes.includes(draft.details.purpose);
                             updateOrder({
@@ -440,16 +488,23 @@ export default function OrderFlowPage() {
                             });
                             setErrors({});
                           }}
-                          className="mt-1 h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
+                          className="mt-1 h-4 w-4 accent-action-primary"
                         />
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-sm font-bold text-slate-900">{cert.name}</span>
-                            <span className="text-xs font-semibold text-blue-800">
-                              From ₱{cert.pickupFee}.00 · Delivery ₱{cert.deliveryFee}.00
-                            </span>
+                            <span className="text-sm font-bold text-text-primary">{cert.name}</span>
+                            <div className="flex items-center gap-2">
+                              {isSelected && (
+                                <span className="rounded-full bg-action-primary px-2 py-0.5 text-[11px] font-semibold text-text-on-dark">
+                                  Selected
+                                </span>
+                              )}
+                              <span className="text-xs font-semibold text-action-primary">
+                                From ₱{cert.pickupFee}.00 · Delivery ₱{cert.deliveryFee}.00
+                              </span>
+                            </div>
                           </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                          <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                             {cert.description}
                           </p>
                         </div>
@@ -462,7 +517,7 @@ export default function OrderFlowPage() {
               {errors.certificateType && (
                 <p
                   role="alert"
-                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-red-600"
+                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{errors.certificateType}</span>
@@ -477,18 +532,18 @@ export default function OrderFlowPage() {
               <h1
                 ref={stepHeadingRef}
                 tabIndex={-1}
-                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+                className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
               >
                 Who is this {selectedCertificate?.name ?? 'PSA certificate'} for?
               </h1>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-text-secondary">
                 Select your relationship to the certificate owner to confirm request eligibility.
               </p>
 
               <fieldset className="mt-6">
-                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                <legend className="mb-3 text-sm font-semibold text-text-primary">
                   Relationship to certificate owner
-                  <span className="ml-1 text-red-600" aria-hidden="true">
+                  <span className="ml-1 text-status-error-text" aria-hidden="true">
                     *
                   </span>
                   <span className="sr-only"> (required)</span>
@@ -499,10 +554,10 @@ export default function OrderFlowPage() {
                     return (
                       <label
                         key={option.id}
-                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-colors ${
                           isSelected
-                            ? 'border-blue-700 bg-blue-50/60 ring-1 ring-blue-700'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                            ? 'border-2 border-action-primary bg-surface-tint'
+                            : 'border-border-subtle bg-surface-card hover:border-border-control hover:bg-surface-tint/40'
                         }`}
                       >
                         <input
@@ -511,17 +566,25 @@ export default function OrderFlowPage() {
                           value={option.id}
                           checked={isSelected}
                           aria-required="true"
+                          aria-invalid={Boolean(errors.relationship)}
                           onChange={() => {
                             updateOrder({ relationship: option.id });
                             setErrors({});
                           }}
-                          className="mt-1 h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
+                          className="mt-1 h-4 w-4 accent-action-primary"
                         />
-                        <div>
-                          <span className="block text-sm font-bold text-slate-900">
-                            {option.label}
-                          </span>
-                          <span className="mt-0.5 block text-xs text-slate-600">
+                        <div className="flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-bold text-text-primary">
+                              {option.label}
+                            </span>
+                            {isSelected && (
+                              <span className="rounded-full bg-action-primary px-2 py-0.5 text-[11px] font-semibold text-text-on-dark">
+                                Selected
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-0.5 block text-xs text-text-secondary">
                             {option.description}
                           </span>
                         </div>
@@ -537,9 +600,9 @@ export default function OrderFlowPage() {
                   {isInvalidDeathSelf ? (
                     <div
                       role="alert"
-                      className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800"
+                      className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-status-error-bg p-4 text-sm text-status-error-text"
                     >
-                      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+                      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                       <div>
                         <p className="font-semibold">Not eligible for this selection</p>
                         <p className="mt-0.5 text-xs leading-relaxed">
@@ -550,11 +613,11 @@ export default function OrderFlowPage() {
                       </div>
                     </div>
                   ) : draft.relationship === 'other' ? (
-                    <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-                      <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
+                    <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-status-warning-bg p-4 text-sm text-status-warning-text">
+                      <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                       <div>
                         <p className="font-semibold">Authorized representative requirements</p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-amber-800">
+                        <p className="mt-0.5 text-xs leading-relaxed">
                           You must be at least 18 years old, present one valid government-issued ID,
                           and provide a signed authorization letter from the document owner upon
                           release.
@@ -562,14 +625,11 @@ export default function OrderFlowPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-                      <CheckCircle2
-                        className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
-                        aria-hidden="true"
-                      />
+                    <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-status-success-bg p-4 text-sm text-status-success-text">
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                       <div>
                         <p className="font-semibold">You may request this document.</p>
-                        <p className="mt-0.5 text-xs text-emerald-800">
+                        <p className="mt-0.5 text-xs">
                           Requesters must be at least 18 years old and present one valid
                           government-issued ID.
                         </p>
@@ -582,7 +642,7 @@ export default function OrderFlowPage() {
               {errors.relationship && !isInvalidDeathSelf && (
                 <p
                   role="alert"
-                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-red-600"
+                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{errors.relationship}</span>
@@ -597,22 +657,22 @@ export default function OrderFlowPage() {
               <h1
                 ref={stepHeadingRef}
                 tabIndex={-1}
-                className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+                className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
               >
                 How would you like to receive it?
               </h1>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-text-secondary">
                 Compare total per-copy fees and timelines for your{' '}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-text-primary">
                   {selectedCertificate?.name ?? 'PSA certificate'}
                 </span>
                 .
               </p>
 
               <fieldset className="mt-6">
-                <legend className="mb-3 text-sm font-semibold text-slate-800">
+                <legend className="mb-3 text-sm font-semibold text-text-primary">
                   Receiving method
-                  <span className="ml-1 text-red-600" aria-hidden="true">
+                  <span className="ml-1 text-status-error-text" aria-hidden="true">
                     *
                   </span>
                   <span className="sr-only"> (required)</span>
@@ -626,10 +686,10 @@ export default function OrderFlowPage() {
                     return (
                       <label
                         key={option.id}
-                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-colors ${
                           isSelected
-                            ? 'border-blue-700 bg-blue-50/60 ring-1 ring-blue-700'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                            ? 'border-2 border-action-primary bg-surface-tint'
+                            : 'border-border-subtle bg-surface-card hover:border-border-control hover:bg-surface-tint/40'
                         }`}
                       >
                         <input
@@ -638,32 +698,39 @@ export default function OrderFlowPage() {
                           value={option.id}
                           checked={isSelected}
                           aria-required="true"
+                          aria-invalid={Boolean(errors.receivingMethod)}
                           onChange={() => {
                             updateOrder({ receivingMethod: option.id });
                             setErrors({});
                           }}
-                          className="mt-1 h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
+                          className="mt-1 h-4 w-4 accent-action-primary"
                         />
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-sm font-bold text-slate-900">{option.label}</span>
-                            <span className="text-sm font-bold text-blue-800">
-                              ₱{unitFee}.00 / copy
+                            <span className="text-sm font-bold text-text-primary">
+                              {option.label}
                             </span>
+                            <div className="flex items-center gap-2">
+                              {isSelected && (
+                                <span className="rounded-full bg-action-primary px-2 py-0.5 text-[11px] font-semibold text-text-on-dark">
+                                  Selected
+                                </span>
+                              )}
+                              <span className="text-sm font-bold text-action-primary">
+                                ₱{unitFee}.00 / copy
+                              </span>
+                            </div>
                           </div>
-                          <p className="mt-1 text-xs text-slate-600">
+                          <p className="mt-1 text-xs text-text-secondary">
                             {option.availability} · {option.typicalTime}
                           </p>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                          <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                             {option.description}
                           </p>
 
                           {isInternational && (
-                            <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                              <AlertTriangle
-                                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
-                                aria-hidden="true"
-                              />
+                            <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-300 bg-status-warning-bg px-3 py-2 text-xs text-status-warning-text">
+                              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                               <span>
                                 <strong>Important:</strong> International courier shipping is{' '}
                                 <strong>not included</strong>. You must book and pay for your own
@@ -681,7 +748,7 @@ export default function OrderFlowPage() {
               {errors.receivingMethod && (
                 <p
                   role="alert"
-                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-red-600"
+                  className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{errors.receivingMethod}</span>
@@ -720,13 +787,13 @@ export default function OrderFlowPage() {
 
           {/* Wizard Navigation Footer */}
           {step < 9 && (
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-6">
               {step > 0 ? (
                 <button
                   type="button"
                   disabled={isProcessingPayment}
                   onClick={handleBack}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-border-control bg-surface-card px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-tint disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-surface-subtle disabled:text-text-secondary"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>Back</span>
@@ -740,7 +807,7 @@ export default function OrderFlowPage() {
                   <button
                     type="button"
                     onClick={handleReturnToReview}
-                    className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-800 hover:bg-blue-100"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-border-brand bg-surface-tint px-4 py-2.5 text-sm font-semibold text-action-primary transition-colors hover:bg-border-brand/30"
                   >
                     <span>Return to Review</span>
                   </button>
@@ -750,7 +817,7 @@ export default function OrderFlowPage() {
                   type="button"
                   disabled={isProcessingPayment}
                   onClick={handleContinue}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="inline-flex min-h-[48px] min-w-[160px] items-center justify-center gap-2 rounded-lg bg-action-primary px-6 py-2.5 text-sm font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed disabled:cursor-not-allowed disabled:bg-border-subtle disabled:text-text-secondary"
                 >
                   {isProcessingPayment && (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -760,7 +827,7 @@ export default function OrderFlowPage() {
                       ? 'Proceed to Payment'
                       : step === 8
                         ? isProcessingPayment
-                          ? 'Processing Payment...'
+                          ? 'Processing demo payment…'
                           : `Pay ₱${getUnitPrice(draft.certificateType ?? 'birth', draft.receivingMethod ?? 'home_delivery') * draft.details.copies}.00`
                         : 'Continue'}
                   </span>

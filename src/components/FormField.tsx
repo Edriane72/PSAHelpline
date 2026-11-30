@@ -24,22 +24,25 @@ export default function FormField({
   error,
   children,
 }: FormFieldProps) {
+  const hintId = hint ? `${htmlFor}-hint` : undefined;
   const errorId = error ? `${htmlFor}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   const enhancedChildren = isValidElement<ControlAccessibilityProps>(children)
     ? cloneElement(children as ReactElement<ControlAccessibilityProps>, {
         ...(required ? { 'aria-required': true } : {}),
-        ...(error ? { 'aria-invalid': true, 'aria-describedby': errorId } : {}),
+        ...(error ? { 'aria-invalid': true } : {}),
+        ...(describedBy ? { 'aria-describedby': describedBy } : {}),
       })
     : children;
 
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-sm font-semibold text-slate-800">
+      <label htmlFor={htmlFor} className="block text-sm font-semibold text-text-primary">
         <span>{label}</span>
         {required && (
           <>
-            <span className="ml-1 text-red-600" aria-hidden="true">
+            <span className="ml-1 text-status-error-text" aria-hidden="true">
               *
             </span>
             <span className="sr-only"> (required)</span>
@@ -47,7 +50,11 @@ export default function FormField({
         )}
       </label>
 
-      {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
+      {hint && (
+        <p id={hintId} className="mt-1 text-xs text-text-secondary">
+          {hint}
+        </p>
+      )}
 
       <div className="mt-1.5">{enhancedChildren}</div>
 
@@ -55,7 +62,7 @@ export default function FormField({
         <p
           id={errorId}
           role="alert"
-          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600"
+          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
         >
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
