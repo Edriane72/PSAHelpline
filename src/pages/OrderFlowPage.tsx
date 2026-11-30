@@ -31,9 +31,8 @@ function isCertificateType(value: string | null): value is CertificateType {
 }
 
 function isValidIsoDate(value: string): boolean {
-  const trimmed = value.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return false;
-  const [year, month, day] = trimmed.split('-').map(Number);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
   const parsed = new Date(Date.UTC(year, month - 1, day));
   return (
     parsed.getUTCFullYear() === year &&
@@ -41,6 +40,26 @@ function isValidIsoDate(value: string): boolean {
     parsed.getUTCDate() === day
   );
 }
+
+function isAtLeast18(isoDate: string): boolean {
+  if (!isValidIsoDate(isoDate)) return false;
+  const [year, month, day] = isoDate.split('-').map(Number);
+  const now = new Date();
+  const todayYear = now.getFullYear();
+  const todayMonth = now.getMonth() + 1;
+  const todayDay = now.getDate();
+
+  if (todayYear - year > 18) return true;
+  if (todayYear - year < 18) return false;
+  if (todayMonth > month) return true;
+  if (todayMonth < month) return false;
+  return todayDay >= day;
+}
+
+type ConfirmAction =
+  | { type: 'start_fresh' }
+  | { type: 'replace_doc'; doc: CertificateType }
+  | null;
 
 export default function OrderFlowPage() {
   const navigate = useNavigate();
@@ -60,11 +79,29 @@ export default function OrderFlowPage() {
   const [isEditingFromReview, setIsEditingFromReview] = useState<boolean>(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
   const [submittedOrder, setSubmittedOrder] = useState<SubmittedOrder | null>(null);
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const confirmDialogRef = useRef<HTMLDialogElement>(null);
+  const confirmTriggerRef = useRef<HTMLElement | null>(null);
   const prevStepRef = useRef<number>(savedStep);
   const paymentTimerRef = useRef<number | null>(null);
   const hasValidatedRestoredStepRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const dialog = confirmDialogRef.current;
+    if (!dialog) return;
+
+    if (confirmAction) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+      confirmTriggerRef.current?.focus();
+      confirmTriggerRef.current = null;
+    }
+  }, [confirmAction]);
 
   useEffect(() => {
     const docParam = searchParams.get('doc');
@@ -74,22 +111,12 @@ export default function OrderFlowPage() {
         updateOrder({ certificateType: docParam });
         setStep(0);
       } else if (draft.certificateType !== docParam) {
-        const replaceDraft = window.confirm(
-          'You already have saved progress for another certificate. Replace it with this new request?',
-        );
-        if (replaceDraft) {
-          hasValidatedRestoredStepRef.current = true;
-          resetOrder();
-          updateOrder({ certificateType: docParam });
-          setStep(0);
-          setIsEditingFromReview(false);
-          setSubmittedOrder(null);
-        }
+        setConfirmAction({ type: 'replace_doc', doc: docParam });
       }
       setErrors({});
       setSearchParams({}, { replace: true });
     }
-  }, [draft.certificateType, resetOrder, searchParams, setSearchParams, updateOrder]);
+  }, [draft.certificateType, searchParams, setSearchParams, updateOrder]);
 
   useEffect(() => {
     if (step < 9) {
@@ -132,24 +159,38 @@ export default function OrderFlowPage() {
     navigate('/');
   };
 
-  const handleStartFresh = () => {
-    if (isProcessingPayment) return;
-    const confirmed = window.confirm(
-      'Clear your saved progress and start a new certificate request?',
-    );
-    if (confirmed) {
-      if (paymentTimerRef.current !== null) {
-        window.clearTimeout(paymentTimerRef.current);
-        paymentTimerRef.current = null;
-      }
-      setIsProcessingPayment(false);
-      resetOrder();
-      setStep(0);
-      setErrors({});
-      setIsEditingFromReview(false);
-      setSubmittedOrder(null);
-      setSearchParams({}, { replace: true });
+  const executeResetDraft = (preselectDoc?: CertificateType) => {
+    if (paymentTimerRef.current !== null) {
+      window.clearTimeout(paymentTimerRef.current);
+      paymentTimerRef.current = null;
     }
+    hasValidatedRestoredStepRef.current = true;
+    setIsProcessingPayment(false);
+    resetOrder();
+    if (preselectDoc) {
+      updateOrder({ certificateType: preselectDoc });
+    }
+    setStep(0);
+    setErrors({});
+    setIsEditingFromReview(false);
+    setSubmittedOrder(null);
+    setSearchParams({}, { replace: true });
+  };
+
+  const handleConfirmDialogAccept = () => {
+    if (!confirmAction) return;
+    if (confirmAction.type === 'start_fresh') {
+      executeResetDraft();
+    } else {
+      executeResetDraft(confirmAction.doc);
+    }
+    setConfirmAction(null);
+  };
+
+  const handleStartFresh = (trigger: HTMLElement) => {
+    if (isProcessingPayment) return;
+    confirmTriggerRef.current = trigger;
+    setConfirmAction({ type: 'start_fresh' });
   };
 
   const validateStep = (targetStep: number): Record<string, string> => {
@@ -233,6 +274,9 @@ export default function OrderFlowPage() {
       }
       if (!isValidIsoDate(dateOfBirth)) {
         nextErrors.contactDob = "Please enter a valid requester's date of birth.";
+      } else if (!isAtLeast18(dateOfBirth)) {
+        nextErrors.contactDob =
+          'Requesters must be at least 18 years old to submit a PSA certificate request.';
       }
     }
 
@@ -501,7 +545,7 @@ export default function OrderFlowPage() {
               <button
                 type="button"
                 disabled={isProcessingPayment}
-                onClick={handleStartFresh}
+                onClick={(event) => handleStartFresh(event.currentTarget)}
                 className="inline-flex min-h-[44px] items-center rounded px-2 font-semibold text-action-primary underline underline-offset-4 hover:text-action-primary-hover disabled:cursor-not-allowed disabled:text-text-secondary"
               >
                 Start fresh
@@ -960,6 +1004,56 @@ export default function OrderFlowPage() {
           )}
         </div>
       </main>
+
+      {/* Accessible Confirmation Dialog (Start Fresh / Replace Saved Draft) */}
+      <dialog
+        ref={confirmDialogRef}
+        aria-labelledby="order-confirm-dialog-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          setConfirmAction(null);
+        }}
+        onClick={(event) => {
+          if (event.target === confirmDialogRef.current) {
+            setConfirmAction(null);
+          }
+        }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-border-subtle bg-surface-card p-6 text-text-primary shadow-dialog backdrop:bg-text-primary/50"
+      >
+        {confirmAction && (
+          <div>
+            <h2
+              id="order-confirm-dialog-title"
+              className="font-heading text-xl font-bold text-text-primary"
+            >
+              {confirmAction.type === 'start_fresh'
+                ? 'Start a fresh request?'
+                : 'Replace saved progress?'}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              {confirmAction.type === 'start_fresh'
+                ? 'This will clear your saved certificate progress in this browser and return to Step 1.'
+                : 'You already have saved progress for another certificate. Replacing it will clear your previous entries and start a new request.'}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmAction(null)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-tint"
+              >
+                Keep saved progress
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDialogAccept}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action-primary px-5 py-2 text-sm font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
+              >
+                {confirmAction.type === 'start_fresh' ? 'Clear & start fresh' : 'Replace & continue'}
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
