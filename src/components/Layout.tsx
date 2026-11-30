@@ -164,7 +164,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/order"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Start a new request
                   </Link>
@@ -172,7 +172,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/track"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Track an application
                   </Link>
@@ -180,7 +180,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/#receiving"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Fees &amp; receiving options
                   </Link>
@@ -188,7 +188,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/faqs"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Help Center &amp; FAQs
                   </Link>
@@ -196,7 +196,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/user-agreement"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     User Agreement
                   </Link>
@@ -204,7 +204,7 @@ export default function Layout({ children, headerVariant = 'utility' }: LayoutPr
                 <li>
                   <Link
                     to="/privacy-policy"
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline lg:min-h-[32px]"
+                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-action-primary hover:underline"
                   >
                     Privacy Policy
                   </Link>
