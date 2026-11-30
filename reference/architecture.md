@@ -23,15 +23,16 @@
 | **Icons** | `lucide-react` | **Confirmed** | Lightweight, consistent icons for stepper, alerts, and trust cards. |
 | **State & Validation** | React Context (`useState`) + plain TypeScript validators | **Confirmed** | Zero external form/state libraries; fast to author and debug. |
 
-### 1.2 Tailwind CSS Design Token Conventions
-To directly resolve Problem #9 (*Inconsistent visual design / alternating light & dark themes*), enforce one unified light-mode system across all screens:
-- **Typography:** One primary sans-serif font family (`Inter`, confirmed).
-- **Surface Hierarchy:** `bg-slate-50` page canvas, `bg-white` cards, `border-slate-200` borders. No alternating dark-mode sections.
-- **Brand & Action Colors:** High-contrast PSA-inspired deep blue (`blue-700`/`blue-800`, WCAG AA ≥ 4.5:1 on white, confirmed) for primary CTAs, active stepper states, and links.
+### 1.2 Tailwind CSS Design Token Conventions (Aligned with `design.md`)
+To directly resolve Problem #9 (*Inconsistent visual design / alternating light & dark themes*), enforce one unified light-mode green/navy/white system across all screens:
+- **Typography:** **Figtree (700)** for headings and **Instrument Sans (400/500/600)** for body, labels, and controls.
+- **Surface Hierarchy:** `#FFFFFF` (`surface-page` / `surface-card`) primary canvas, `#F6FFEA` (`surface-tint`) pale-green contextual grouping, `#F8FAFC` (`surface-subtle`) quiet inset areas, `#DDE3E8` (`border-subtle`), `#C4EA97` (`border-brand`), and `#878787` (`border-control`).
+- **Brand & Action Colors:** Primary green actions (`action-primary: #177E23`, hover `#146D1E`, pressed `#105C19`; `brand-green: #1A8C27` for large readiness figures). Scoped `brand-blue: #0E2FD2` is reserved strictly for the homepage header `Start a Request` CTA and opaque `3px` `focus-visible` outlines.
 - **Semantic Status Colors:**
-  - *Error:* `red-600` text/asterisk, `red-50` alert fill, `red-300` border.
-  - *Success / Verified:* `emerald-700` text, `emerald-50` fill.
-  - *Warning / Disclosure (International courier notice):* `amber-800` text, `amber-50` fill, `amber-300` border.
+  - *Error:* `#B91C1C` (`status-error-text`) on `#FEF2F2` (`status-error-bg`).
+  - *Success / Verified:* `#166534` (`status-success-text`) on `#F0FDF4` (`status-success-bg`).
+  - *Warning / Disclosure (International courier notice):* `#854D0E` (`status-warning-text`) on `#FEFCE8` (`status-warning-bg`).
+  - *Information:* `#111C2D` (`status-info-text`) on `#F6FFEA` (`status-info-bg`).
 
 ---
 
@@ -215,7 +216,7 @@ export interface SubmittedOrder {
   - `0`: Document · `1`: Requester · `2`: Receiving · `3`: Details · `4`: Contact · `5`: Delivery · `6`: Identity Verification (Demo) · `7`: Review · `8`: Payment · `9`: Confirmation.
 - **Stepper Mapping:** Steps `4`, `5`, and `6` highlight the `Delivery & Verification` stage in the 7-stage `Stepper` component.
 - **Back & `[Edit]`:** `← Back` decrements `step` without losing inputs. Clicking `[Edit]` on `Review` (`step === 7`) sets `step` to `0 (Document)`, `2 (Receiving)`, `3 (Details)`, `4 (Contact)`, or `5 (Delivery)` while keeping all other fields intact; users can step forward or click `Return to Review` directly.
-- **`Save and Exit`:** Prompts a simple confirmation (`window.confirm` or inline confirm), calls `resetOrder()`, and navigates back to `/`.
+- **`Exit request`:** Prompts a clear confirmation warning that entered details are not saved and will be cleared, calls `resetOrder()`, and navigates back to `/`.
 
 ### 4.3 Per-Step Validation Rules
 - Validate **on `Continue` click** using a plain function returning `Record<string, string>` (field key → error message).

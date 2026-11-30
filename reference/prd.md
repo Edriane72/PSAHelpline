@@ -95,10 +95,10 @@ Redesign the `psahelpline.ph` web experience into a clear, trustworthy, accessib
 ## 4. Functional & UX Requirements
 
 ### 4.1 Navigation, Stepper & Session Control
-- **Global Header:** Brand logo (`PSAHelpline.ph`), primary navigation links (`Services`, `Fees & Delivery`, `Requirements`, `Help & FAQs`, `Track Application`), and a high-contrast primary CTA (`Start a Request`).
-- **Wizard Header & Stepper:** Focused header with `PSAHelpline.ph`, a `Save and Exit` button (confirms exit and returns to `/`), and a horizontal stepper showing completed, active, and upcoming stages (`Document`, `Requester`, `Receiving`, `Details`, `Delivery & Verification`, `Review`, `Payment`) plus `Step X of 7` indicator.
+- **Global Header:** White sticky bar featuring the circular PSA seal (`psa-logo.png`) + `PSAHelpline.ph` wordmark (`psahelpline-logo.svg`), primary navigation links (`Services`, `Delivery`, `Requirements`, `FAQ`, `Track Application`), accessible compact menu (`< lg`), and a high-contrast `Start a Request` CTA (scoped `#0E2FD2` blue on homepage; `#177E23` green on utility pages).
+- **Wizard Header & Stepper:** Focused white header with PSA seal + `PSAHelpline.ph` wordmark, a truthful `Exit request` button (warns that entered details are not saved and will be cleared, calls `resetOrder()`, and returns to `/`), and a green horizontal stepper showing completed, active, and upcoming stages (`Document`, `Requester`, `Receiving`, `Details`, `Delivery & Verification`, `Review`, `Payment`) plus `Step X of 7` indicator.
 - **Back & `[Edit]` Navigation:** Every step after Step 1 includes `← Back` preserving entered data. Clicking `[Edit]` on Review jumps directly to the target step without clearing other entered values.
-- **Session Reset:** Active wizard state lives in memory and calls `resetOrder()` on `/order` mount (before applying optional `?doc=` pre-selection), on `Save and Exit`, and immediately after saving an order on Confirmation so every usability test task starts cleanly.
+- **Session Reset:** Active wizard state lives in memory and calls `resetOrder()` on `/order` mount (before applying optional `?doc=` pre-selection), on `Exit request`, and immediately after saving an order on Confirmation so every usability test task starts cleanly.
 
 ### 4.2 Forms, Validation & Fee Calculation
 - **Required Field Signifiers:** Every required label displays a red asterisk (`*`) with `aria-required="true"` and a form legend (`* Required field`).
