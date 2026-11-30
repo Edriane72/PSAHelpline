@@ -24,7 +24,7 @@ interface OrderMiddleStepsProps {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 disabled:bg-slate-100 disabled:text-slate-500';
+  'min-h-[48px] w-full rounded-lg border border-border-control bg-surface-card px-3.5 py-2.5 text-base text-text-primary placeholder:text-text-secondary/70 focus:border-action-primary disabled:border-border-subtle disabled:bg-surface-subtle disabled:text-text-secondary';
 
 export default function OrderMiddleSteps({
   step,
@@ -121,17 +121,22 @@ export default function OrderMiddleSteps({
         <h1
           ref={stepHeadingRef}
           tabIndex={-1}
-          className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+          className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
         >
           Enter the information shown on the {selectedCertificate?.name ?? 'certificate'}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-text-secondary">
           Enter details accurately as registered with the PSA to avoid processing delays.
         </p>
 
         <div className="mt-6 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="First name" htmlFor="owner-first-name" required error={errors.firstName}>
+            <FormField
+              label="First name"
+              htmlFor="owner-first-name"
+              required
+              error={errors.firstName}
+            >
               <input
                 id="owner-first-name"
                 type="text"
@@ -181,7 +186,7 @@ export default function OrderMiddleSteps({
               />
             </FormField>
 
-            <label className="flex cursor-pointer items-center gap-2 pb-2.5 text-sm text-slate-700">
+            <label className="flex min-h-[48px] cursor-pointer items-center gap-2.5 text-sm font-medium text-text-primary">
               <input
                 type="checkbox"
                 checked={draft.details.ownerName.noMiddleName}
@@ -192,50 +197,56 @@ export default function OrderMiddleSteps({
                   });
                   clearError('middleName');
                 }}
-                className="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-700"
+                className="h-4 w-4 rounded border-border-control text-action-primary accent-action-primary"
               />
               <span>No middle name</span>
             </label>
           </div>
 
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-800">
+            <legend className="text-sm font-semibold text-text-primary">
               Sex recorded at birth
-              <span className="ml-1 text-red-600" aria-hidden="true">
+              <span className="ml-1 text-status-error-text" aria-hidden="true">
                 *
               </span>
               <span className="sr-only"> (required)</span>
             </legend>
-            <div className="mt-2 flex flex-wrap gap-4">
-              {(['male', 'female'] as const).map((sex) => (
-                <label
-                  key={sex}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition ${
-                    draft.details.sexAtBirth === sex
-                      ? 'border-blue-700 bg-blue-50 text-blue-800'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="sexAtBirth"
-                    value={sex}
-                    checked={draft.details.sexAtBirth === sex}
-                    aria-required="true"
-                    onChange={() => {
-                      updateDetails({ sexAtBirth: sex });
-                      clearError('sexAtBirth');
-                    }}
-                    className="h-4 w-4 border-slate-300 text-blue-700 focus:ring-blue-700"
-                  />
-                  <span className="capitalize">{sex}</span>
-                </label>
-              ))}
+            <div className="mt-2 flex flex-wrap gap-3">
+              {(['male', 'female'] as const).map((sex) => {
+                const isSelected = draft.details.sexAtBirth === sex;
+                return (
+                  <label
+                    key={sex}
+                    className={`flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
+                      isSelected
+                        ? 'border-2 border-action-primary bg-surface-tint text-action-primary'
+                        : 'border-border-control bg-surface-card text-text-primary hover:bg-surface-tint/50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="sexAtBirth"
+                      value={sex}
+                      checked={isSelected}
+                      aria-required="true"
+                      aria-invalid={Boolean(errors.sexAtBirth)}
+                      aria-describedby={errors.sexAtBirth ? 'sex-at-birth-error' : undefined}
+                      onChange={() => {
+                        updateDetails({ sexAtBirth: sex });
+                        clearError('sexAtBirth');
+                      }}
+                      className="h-4 w-4 accent-action-primary"
+                    />
+                    <span className="capitalize">{sex}</span>
+                  </label>
+                );
+              })}
             </div>
             {errors.sexAtBirth && (
               <p
+                id="sex-at-birth-error"
                 role="alert"
-                className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600"
+                className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
               >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{errors.sexAtBirth}</span>
@@ -283,7 +294,7 @@ export default function OrderMiddleSteps({
           </div>
 
           {certType === 'birth' && (
-            <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+            <div className="grid gap-4 rounded-xl border border-border-subtle bg-surface-subtle p-4 sm:grid-cols-2">
               <FormField
                 label="Mother's maiden full name"
                 htmlFor="mother-maiden-name"
@@ -321,7 +332,7 @@ export default function OrderMiddleSteps({
           )}
 
           {certType === 'marriage' && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="rounded-xl border border-border-subtle bg-surface-subtle p-4">
               <FormField
                 label="Spouse's full name (maiden name for wife)"
                 htmlFor="spouse-name"
@@ -344,7 +355,12 @@ export default function OrderMiddleSteps({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Purpose of request" htmlFor="request-purpose" required error={errors.purpose}>
+            <FormField
+              label="Purpose of request"
+              htmlFor="request-purpose"
+              required
+              error={errors.purpose}
+            >
               <select
                 id="request-purpose"
                 value={draft.details.purpose}
@@ -390,22 +406,22 @@ export default function OrderMiddleSteps({
         <h1
           ref={stepHeadingRef}
           tabIndex={-1}
-          className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+          className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
         >
           How can we contact you?
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-text-secondary">
           We will send your Reference Number, payment instructions, and delivery updates to these
           details.
         </p>
 
         <div className="mt-6 space-y-5">
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800">
+          <label className="flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-subtle px-4 py-3 text-sm font-semibold text-text-primary">
             <input
               type="checkbox"
               checked={draft.contact.sameAsOwner}
               onChange={(e) => handleSameAsOwnerToggle(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-700"
+              className="h-4 w-4 rounded border-border-control accent-action-primary"
             />
             <span>My information is the same as the certificate owner</span>
           </label>
@@ -503,7 +519,7 @@ export default function OrderMiddleSteps({
         <h1
           ref={stepHeadingRef}
           tabIndex={-1}
-          className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+          className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
         >
           {method === 'branch_pickup'
             ? 'Choose your pickup branch'
@@ -513,7 +529,7 @@ export default function OrderMiddleSteps({
                 ? 'International fulfillment details'
                 : 'Where should we deliver the certificate?'}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-text-secondary">
           {method === 'branch_pickup'
             ? 'Select the PSAHelpline pickup hub where you will claim your printed certificate.'
             : method === 'e_certificate'
@@ -655,8 +671,8 @@ export default function OrderMiddleSteps({
                 </select>
               </FormField>
 
-              <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
+              <div className="flex items-start gap-2.5 rounded-xl border border-border-brand bg-status-info-bg p-4 text-xs text-status-info-text">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-action-primary" aria-hidden="true" />
                 <span>
                   Pickup hubs are open Monday to Saturday, 8:00 AM – 5:00 PM. Bring one valid
                   government-issued ID and your Reference Number.
@@ -666,15 +682,15 @@ export default function OrderMiddleSteps({
           )}
 
           {method === 'e_certificate' && (
-            <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-blue-900">
-                <Mail className="h-4 w-4 text-blue-700" aria-hidden="true" />
+            <div className="rounded-xl border border-border-brand bg-status-info-bg p-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+                <Mail className="h-4 w-4 text-action-primary" aria-hidden="true" />
                 <span>Digital delivery email</span>
               </div>
-              <p className="mt-2 text-base font-bold text-slate-900">
+              <p className="mt-2 text-base font-bold text-text-primary">
                 {draft.contact.email || 'No email entered yet'}
               </p>
-              <p className="mt-1.5 text-xs text-slate-600">
+              <p className="mt-1.5 text-xs text-text-secondary">
                 Your official e-certificate PDF link will be sent to this address. Use{' '}
                 <strong>Back</strong> if you need to update your email.
               </p>
@@ -683,14 +699,11 @@ export default function OrderMiddleSteps({
 
           {method === 'international' && (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-                <AlertTriangle
-                  className="mt-0.5 h-5 w-5 shrink-0 text-amber-700"
-                  aria-hidden="true"
-                />
+              <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-status-warning-bg p-4 text-sm text-status-warning-text">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold">Self-arranged international courier required</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-amber-800">
+                  <p className="mt-0.5 text-xs leading-relaxed">
                     PSAHelpline does not include international courier shipping at checkout. Once
                     PSA releases your document, you will coordinate pickup with your preferred
                     courier (e.g., DHL, FedEx, or LBC).
@@ -718,21 +731,25 @@ export default function OrderMiddleSteps({
               </FormField>
 
               <div>
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">
+                <label className="flex min-h-[48px] cursor-pointer items-start gap-2.5 rounded-xl border border-border-subtle bg-surface-subtle p-4 text-sm text-text-primary">
                   <input
                     type="checkbox"
                     checked={draft.delivery.courierAcknowledged}
                     aria-required="true"
+                    aria-invalid={Boolean(errors.courierAcknowledged)}
+                    aria-describedby={
+                      errors.courierAcknowledged ? 'courier-acknowledged-error' : undefined
+                    }
                     onChange={(e) => {
                       updateDelivery({ courierAcknowledged: e.target.checked });
                       clearError('courierAcknowledged');
                     }}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-700"
+                    className="mt-0.5 h-4 w-4 rounded border-border-control accent-action-primary"
                   />
                   <span>
                     I understand that international courier booking and shipping fees are not
                     included and must be arranged separately.
-                    <span className="ml-1 text-red-600" aria-hidden="true">
+                    <span className="ml-1 text-status-error-text" aria-hidden="true">
                       *
                     </span>
                     <span className="sr-only"> (required)</span>
@@ -740,8 +757,9 @@ export default function OrderMiddleSteps({
                 </label>
                 {errors.courierAcknowledged && (
                   <p
+                    id="courier-acknowledged-error"
                     role="alert"
-                    className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600"
+                    className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
                   >
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{errors.courierAcknowledged}</span>
@@ -761,32 +779,34 @@ export default function OrderMiddleSteps({
       <h1
         ref={stepHeadingRef}
         tabIndex={-1}
-        className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none"
+        className="font-heading text-2xl font-bold tracking-tight text-text-primary focus:outline-none sm:text-[28px] sm:leading-9"
       >
         Verify your identity
       </h1>
-      <p className="mt-1.5 text-sm text-slate-600">
+      <p className="mt-1.5 text-sm text-text-secondary">
         This protects your civil registry certificate from unauthorized access.
       </p>
 
-      <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-6">
+      <div className="mt-6 rounded-xl border border-border-subtle bg-surface-subtle p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-tint text-action-primary">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-sm font-bold text-slate-900">What you will need</h2>
-            <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+            <h2 className="font-heading text-base font-bold text-text-primary">
+              What you will need
+            </h2>
+            <ul className="mt-2 space-y-1.5 text-sm text-text-secondary">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-action-primary" aria-hidden="true" />
                 <span>One accepted government-issued ID</span>
               </li>
               <li className="flex items-center gap-2">
-                <Camera className="h-4 w-4 text-blue-700" aria-hidden="true" />
+                <Camera className="h-4 w-4 text-action-primary" aria-hidden="true" />
                 <span>A device with a working camera</span>
               </li>
             </ul>
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-text-secondary">
               Demo Prototype Notice: No real camera capture or ID upload occurs in this HCI
               prototype. Click below to simulate identity verification.
             </p>
@@ -797,9 +817,9 @@ export default function OrderMiddleSteps({
           {draft.isVerified ? (
             <div
               role="status"
-              className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
+              className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-status-success-bg px-4 py-3 text-sm font-semibold text-status-success-text"
             >
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+              <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>Identity Verified (Demo) — You may continue to review your request.</span>
             </div>
           ) : (
@@ -807,7 +827,7 @@ export default function OrderMiddleSteps({
               type="button"
               disabled={isVerifying}
               onClick={handleBeginVerification}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex min-h-[48px] min-w-[190px] items-center justify-center gap-2 rounded-lg bg-action-primary px-5 py-2.5 text-sm font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed disabled:cursor-not-allowed disabled:bg-border-subtle disabled:text-text-secondary"
             >
               {isVerifying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               <span>{isVerifying ? 'Verifying (Demo)...' : 'Begin Verification'}</span>
@@ -819,7 +839,7 @@ export default function OrderMiddleSteps({
       {errors.verification && (
         <p
           role="alert"
-          className="mt-4 flex items-center gap-1.5 text-sm font-medium text-red-600"
+          className="mt-4 flex items-center gap-1.5 text-sm font-medium text-status-error-text"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errors.verification}</span>
