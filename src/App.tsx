@@ -5,6 +5,7 @@ import OrderFlowPage from './pages/OrderFlowPage';
 import TrackOrderPage from './pages/TrackOrderPage';
 import HelpFaqsPage from './pages/HelpFaqsPage';
 import UserAgreementPage from './pages/UserAgreementPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <Route path="/track" element={<TrackOrderPage />} />
         <Route path="/faqs" element={<HelpFaqsPage />} />
         <Route path="/user-agreement" element={<UserAgreementPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </OrderProvider>
