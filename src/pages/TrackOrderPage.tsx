@@ -1,13 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Package,
-  Search,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, FileText, Package, Search } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useOrder } from '../context/OrderContext';
 import {
@@ -39,6 +32,7 @@ export default function TrackOrderPage() {
   const [validationError, setValidationError] = useState<string>('');
   const [matchedOrder, setMatchedOrder] = useState<SubmittedOrder | null>(null);
   const [recentOrders, setRecentOrders] = useState<SubmittedOrder[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const lookupOrder = useCallback(
     (rawRef: string): SubmittedOrder | null => {
@@ -82,6 +76,7 @@ export default function TrackOrderPage() {
       setSearchedRef('');
       setHasSearched(false);
       setMatchedOrder(null);
+      inputRef.current?.focus();
       return;
     }
 
@@ -110,29 +105,33 @@ export default function TrackOrderPage() {
 
   return (
     <Layout>
-      <div className="mx-auto max-w-4xl px-6 py-12">
+      <div className="mx-auto max-w-[800px] px-4 py-12 sm:px-6 md:py-16">
         <div className="max-w-2xl">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-heading text-[32px] font-bold leading-10 tracking-tight text-text-primary md:text-[40px] md:leading-[48px]">
             Track your PSA application
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          <p className="mt-2 text-base leading-relaxed text-text-secondary">
             Enter your Reference Number to check the current processing, release, or delivery stage
             of your request.
           </p>
         </div>
 
         {/* Search Form Card */}
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="mt-8 rounded-xl border border-border-subtle bg-surface-card p-6">
           <form onSubmit={handleSubmit} noValidate>
-            <label htmlFor="tracking-ref-input" className="block text-sm font-semibold text-slate-800">
+            <label
+              htmlFor="tracking-ref-input"
+              className="block text-sm font-semibold text-text-primary"
+            >
               Reference Number
-              <span className="ml-1 text-red-600" aria-hidden="true">
+              <span className="ml-1 text-status-error-text" aria-hidden="true">
                 *
               </span>
               <span className="sr-only"> (required)</span>
             </label>
             <div className="mt-2 flex flex-col gap-3 sm:flex-row">
               <input
+                ref={inputRef}
                 id="tracking-ref-input"
                 type="text"
                 value={query}
@@ -144,11 +143,11 @@ export default function TrackOrderPage() {
                   if (validationError) setValidationError('');
                 }}
                 placeholder="e.g. PSA-2026-104821"
-                className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700"
+                className="min-h-[48px] flex-1 rounded-lg border border-border-control bg-surface-card px-4 py-2.5 text-base text-text-primary placeholder:text-text-secondary/70 focus:border-action-primary"
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-action-primary px-6 py-2.5 text-sm font-semibold text-text-on-dark transition-colors hover:bg-action-primary-hover active:bg-action-primary-pressed"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
                 <span>Check Status</span>
@@ -159,7 +158,7 @@ export default function TrackOrderPage() {
               <p
                 id="tracking-ref-error"
                 role="alert"
-                className="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600"
+                className="mt-2 flex items-center gap-1.5 text-xs font-medium text-status-error-text"
               >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{validationError}</span>
@@ -168,8 +167,8 @@ export default function TrackOrderPage() {
           </form>
 
           {/* Clickable Sample & Recent Reference IDs */}
-          <div className="mt-5 border-t border-slate-200 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="mt-6 border-t border-border-subtle pt-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Sample Reference Numbers (Click to test)
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -178,7 +177,7 @@ export default function TrackOrderPage() {
                   key={sample.referenceNumber}
                   type="button"
                   onClick={() => executeLookup(sample.referenceNumber)}
-                  className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 font-mono text-xs font-semibold text-slate-800 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-800"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-border-control bg-surface-card px-4 py-1.5 font-mono text-xs font-semibold text-text-primary transition-colors hover:border-action-primary hover:bg-surface-tint hover:text-action-primary"
                 >
                   {sample.referenceNumber}
                 </button>
@@ -186,17 +185,17 @@ export default function TrackOrderPage() {
             </div>
 
             {recentOrders.length > 0 && (
-              <div className="mt-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+              <div className="mt-5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-status-success-text">
                   Your Recent Orders (This Browser)
                 </p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   {recentOrders.map((order) => (
                     <button
                       key={order.referenceNumber}
                       type="button"
                       onClick={() => executeLookup(order.referenceNumber)}
-                      className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-border-brand bg-surface-tint px-4 py-1.5 font-mono text-xs font-semibold text-action-primary transition-colors hover:bg-border-brand/40"
                     >
                       {order.referenceNumber}
                     </button>
@@ -211,15 +210,15 @@ export default function TrackOrderPage() {
         {hasSearched && !matchedOrder && (
           <section
             role="alert"
-            className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-900"
+            className="mt-6 rounded-xl border border-red-300 bg-status-error-bg p-6 text-sm text-status-error-text"
           >
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
-              <div>
-                <h2 className="text-base font-bold text-red-900">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <h2 className="break-words font-heading text-base font-bold">
                   No order found for &ldquo;{searchedRef}&rdquo;
                 </h2>
-                <p className="mt-1 text-red-800">
+                <p className="mt-1 leading-relaxed">
                   Please check the spelling of your Reference Number (format:{' '}
                   <span className="font-mono font-semibold">PSA-2026-XXXXXX</span>) or try one of
                   the sample Reference Numbers above.
@@ -227,13 +226,13 @@ export default function TrackOrderPage() {
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Link
                     to="/order"
-                    className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action-primary px-4 py-2 text-xs font-semibold text-text-on-dark hover:bg-action-primary-hover"
                   >
                     Start a new request
                   </Link>
                   <Link
                     to="/faqs"
-                    className="rounded-lg border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-red-800 hover:bg-red-50"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-control bg-surface-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-tint"
                   >
                     Visit Help &amp; FAQs
                   </Link>
@@ -246,26 +245,26 @@ export default function TrackOrderPage() {
         {/* Matched Order Summary + 5-Stage Timeline */}
         {matchedOrder && (
           <div className="mt-6 space-y-6">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+            <section className="rounded-xl border border-border-subtle bg-surface-card p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-tint px-3 py-1 text-xs font-semibold text-action-primary">
                     <Package className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{TRACKING_STAGES[matchedOrder.stageIndex].label}</span>
                   </span>
-                  <h2 className="mt-2 font-mono text-xl font-bold text-slate-900">
+                  <h2 className="mt-2 select-all font-mono text-xl font-bold text-text-primary">
                     {matchedOrder.referenceNumber}
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-text-secondary">
                     Submitted on {formatSubmittedDate(matchedOrder.submittedAt)}
                   </p>
                 </div>
                 <div className="text-left sm:text-right">
-                  <p className="text-xs text-slate-500">Total Amount</p>
-                  <p className="text-lg font-bold text-slate-900">
+                  <p className="text-xs text-text-secondary">Total Amount</p>
+                  <p className="font-heading text-xl font-bold text-action-primary">
                     ₱{matchedOrder.totalAmount}.00
                   </p>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-text-secondary">
                     {matchedOrder.copies} {matchedOrder.copies === 1 ? 'copy' : 'copies'} ·{' '}
                     {payOption?.label ?? matchedOrder.paymentMethod}
                   </p>
@@ -274,38 +273,44 @@ export default function TrackOrderPage() {
 
               <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
                 <div>
-                  <dt className="flex items-center gap-1.5 text-xs text-slate-500">
-                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <dt className="flex items-center gap-1.5 text-xs text-text-secondary">
+                    <FileText className="h-3.5 w-3.5 text-action-primary" aria-hidden="true" />
                     <span>Certificate &amp; Owner</span>
                   </dt>
-                  <dd className="mt-1 font-semibold text-slate-900">
+                  <dd className="mt-1 font-semibold text-text-primary">
                     {certOption?.name ?? matchedOrder.certificateType}
                   </dd>
-                  <dd className="text-xs text-slate-600">{matchedOrder.ownerDisplayName}</dd>
+                  <dd className="text-xs text-text-secondary">{matchedOrder.ownerDisplayName}</dd>
                 </div>
 
                 <div>
-                  <dt className="text-xs text-slate-500">Receiving Option</dt>
-                  <dd className="mt-1 font-semibold text-slate-900">
+                  <dt className="text-xs text-text-secondary">Receiving Option</dt>
+                  <dd className="mt-1 font-semibold text-text-primary">
                     {recOption?.label ?? matchedOrder.receivingMethod}
                   </dd>
-                  <dd className="text-xs text-slate-600">{matchedOrder.estimatedDelivery}</dd>
+                  <dd className="text-xs text-text-secondary">{matchedOrder.estimatedDelivery}</dd>
                 </div>
 
-                <div>
-                  <dt className="text-xs text-slate-500">Contact Details</dt>
-                  <dd className="mt-1 font-semibold text-slate-900">{matchedOrder.contactEmail}</dd>
-                  <dd className="text-xs text-slate-600">{matchedOrder.contactMobile}</dd>
+                <div className="min-w-0">
+                  <dt className="text-xs text-text-secondary">Contact Details</dt>
+                  <dd className="mt-1 break-words font-semibold text-text-primary">
+                    {matchedOrder.contactEmail}
+                  </dd>
+                  <dd className="break-words text-xs text-text-secondary">
+                    {matchedOrder.contactMobile}
+                  </dd>
                 </div>
               </dl>
             </section>
 
             {/* 5-Stage Progress Timeline */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900">Application Progress</h2>
-              <p className="mt-1 text-xs text-slate-600">
+            <section className="rounded-xl border border-border-subtle bg-surface-card p-6">
+              <h2 className="font-heading text-lg font-bold text-text-primary">
+                Application Progress
+              </h2>
+              <p className="mt-1 text-sm text-text-secondary">
                 Current stage:{' '}
-                <strong className="text-blue-800">
+                <strong className="text-action-primary">
                   {TRACKING_STAGES[matchedOrder.stageIndex].label}
                 </strong>{' '}
                 (Stage {matchedOrder.stageIndex + 1} of {TRACKING_STAGES.length})
@@ -325,10 +330,10 @@ export default function TrackOrderPage() {
                       <span
                         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                           isCompleted
-                            ? 'bg-emerald-700 text-white'
+                            ? 'bg-status-success-text text-text-on-dark'
                             : isCurrent
-                              ? 'bg-blue-700 text-white ring-4 ring-blue-100'
-                              : 'border border-slate-300 bg-slate-50 text-slate-500'
+                              ? 'bg-action-primary text-text-on-dark ring-4 ring-surface-tint'
+                              : 'border border-border-control bg-surface-card text-text-secondary'
                         }`}
                       >
                         {isCompleted ? (
@@ -340,31 +345,31 @@ export default function TrackOrderPage() {
                         )}
                       </span>
 
-                      <div className="flex-1 border-b border-slate-100 pb-4 last:border-b-0">
+                      <div className="flex-1 border-b border-border-subtle pb-4 last:border-b-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <p
                             className={`text-sm font-bold ${
                               isCurrent
-                                ? 'text-blue-800'
+                                ? 'text-action-primary'
                                 : isCompleted
-                                  ? 'text-slate-900'
-                                  : 'text-slate-500'
+                                  ? 'text-text-primary'
+                                  : 'text-text-secondary'
                             }`}
                           >
                             {stage.label}
                           </p>
                           {isCompleted && (
-                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            <span className="rounded-full bg-status-success-bg px-2.5 py-0.5 text-[11px] font-semibold text-status-success-text">
                               Completed
                             </span>
                           )}
                           {isCurrent && (
-                            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+                            <span className="rounded-full bg-surface-tint px-2.5 py-0.5 text-[11px] font-semibold text-action-primary">
                               Current Stage
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                        <p className="mt-1 text-sm leading-relaxed text-text-secondary">
                           {stage.description}
                         </p>
                       </div>

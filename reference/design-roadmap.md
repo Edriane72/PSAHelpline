@@ -113,11 +113,11 @@ Execute **one slice per prompt** in strict order. Do not advance to the next sli
 - **Figma / Spec Reference:** `design.md §8, §9, §11`
 - **Target Files:** `src/pages/TrackOrderPage.tsx`, `src/pages/HelpFaqsPage.tsx`, `reference/prd.md`, `reference/architecture.md`
 - **Depends on:** Slice D4.
-- [ ] Restyle `TrackOrderPage.tsx` (`/track`) with Figtree/Instrument Sans typography, `48px` Reference Number input, green `Check Status` CTA, clearly differentiated initial/invalid/not-found/matched states, and green/navy 5-stage milestone timeline.
-- [ ] Restyle `HelpFaqsPage.tsx` (`/faqs`) with `48px` search input, green active category chips, full-width accessible accordions (`16px` body answer text), and clean empty state with green `Clear filters` action.
-- [ ] Complete `design.md §11` review checklist across `1440px`, `1280px`, `1024px`, `768px`, and `375px` widths + 200% zoom (no horizontal page overflow, unobstructed document card artwork, working compact menu).
-- [ ] Sync updated visual tokens (`Figtree` / `Instrument Sans`, green primary + scoped blue header CTA, `"Exit request"` label) into [prd.md](./prd.md) and [architecture.md](./architecture.md) so planning docs remain consistent.
-- [ ] **Final Verification Gate:**
+- [x] Restyle `TrackOrderPage.tsx` (`/track`) with Figtree/Instrument Sans typography, `48px` Reference Number input, green `Check Status` CTA, clearly differentiated initial/invalid/not-found/matched states, and green/navy 5-stage milestone timeline.
+- [x] Restyle `HelpFaqsPage.tsx` (`/faqs`) with `48px` search input, green active category chips, full-width accessible accordions (`16px` body answer text), and clean empty state with green `Clear filters` action.
+- [x] Complete `design.md §11` review checklist across `1440px`, `1280px`, `1024px`, `768px`, and `375px` widths + 200% zoom (no horizontal page overflow, unobstructed document card artwork, working compact menu).
+- [x] Sync updated visual tokens (`Figtree` / `Instrument Sans`, green primary + scoped blue header CTA, `"Exit request"` label) into [prd.md](./prd.md) and [architecture.md](./architecture.md) so planning docs remain consistent.
+- [x] **Final Verification Gate:**
   - `npx tsc --noEmit` and `npm run build` pass with **0 errors**.
   - `git status` confirms `original assets/` is untracked/ignored and zero imports reference `original assets/`.
   - `T1`–`T5` pass cleanly and updated "After" screenshots are captured for the COMP 013 ACM HCI paper.

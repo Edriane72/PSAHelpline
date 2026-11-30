@@ -51,12 +51,12 @@ Redesign the `psahelpline.ph` web experience into a clear, trustworthy, accessib
 | 1 | Unclear calls to action ("Order Now" easy to miss; top options don't look clickable) | Affordance & Signifiers | Single high-contrast primary CTA (`Start a new request`) + secondary CTA (`Track an application`), with consistent button styling across all interactive controls. |
 | 2 | Conflicting trust signals (unreliable-looking testimonials) | Credibility & Trust | Remove synthetic testimonials; replace with a clear, verifiable **Authorized and Secure** section stating Pilipinas Teleserv's PSA authorization and privacy practices. |
 | 3 | Headline focuses only on Birth Certificate | Match Between System & Real World | General headline: *"Request a PSA certificate online"* listing all 5 supported documents (Birth, Marriage, Death, CENOMAR, CENODEATH) immediately. |
-| 4 | No progress feedback or back button in multi-step forms | Visibility of System Status & User Control | Persistent horizontal stepper (`Step X of 7` + named stages), `← Back` button on every step after Step 1, and `Save and Exit` action. |
+| 4 | No progress feedback or back button in multi-step forms | Visibility of System Status & User Control | Persistent horizontal stepper (`Step X of 7` + named stages), `← Back` button on every step after Step 1, and `Exit request` action. |
 | 5 | Misleading international delivery option | Honesty, Error Prevention & Clarity | Explicitly disclose upfront—both in the homepage comparison table and the Receiving step—that international requesters must arrange their own courier. |
 | 6 | Required fields not clearly marked | Error Prevention | Mark every required field with a red asterisk (`*`), include a form legend (`* Required field`), and show inline, field-level validation messages on submit. |
 | 7 | Important info (fees, processing times, delay causes) hidden in FAQ | Recognition Rather Than Recall | Surface starting fees, typical processing times, and common delay notices directly on the homepage (*Before You Start*, *Receiving Options*, and *How It Works*). |
 | 8 | Non-working GCash GLife "Launch Mini App" button | Reliability & Functional Integrity | Remove broken dead-end links; ensure every visible button and link performs a valid action or provides a clear simulated state. |
-| 9 | Inconsistent visual design (alternating light/dark sections, mixed fonts) | Aesthetic & Minimalist Design / Consistency | Enforce one cohesive light-mode design system, one font family, standardized spacing/elevation, and WCAG 2.1 AA color contrast across every screen. |
+| 9 | Inconsistent visual design (alternating light/dark sections, mixed fonts) | Aesthetic & Minimalist Design / Consistency | Enforce one cohesive light-mode green/navy/white design system (**Figtree** headings + **Instrument Sans** body), standardized spacing/elevation, and WCAG 2.1 AA color contrast across every screen. |
 
 ---
 
@@ -95,10 +95,10 @@ Redesign the `psahelpline.ph` web experience into a clear, trustworthy, accessib
 ## 4. Functional & UX Requirements
 
 ### 4.1 Navigation, Stepper & Session Control
-- **Global Header:** Brand logo (`PSAHelpline.ph`), primary navigation links (`Services`, `Fees & Delivery`, `Requirements`, `Help & FAQs`, `Track Application`), and a high-contrast primary CTA (`Start a Request`).
-- **Wizard Header & Stepper:** Focused header with `PSAHelpline.ph`, a `Save and Exit` button (confirms exit and returns to `/`), and a horizontal stepper showing completed, active, and upcoming stages (`Document`, `Requester`, `Receiving`, `Details`, `Delivery & Verification`, `Review`, `Payment`) plus `Step X of 7` indicator.
+- **Global Header:** White sticky bar featuring the circular PSA seal (`psa-logo.png`) + `PSAHelpline.ph` wordmark (`psahelpline-logo.svg`), primary navigation links (`Services`, `Delivery`, `Requirements`, `FAQ`, `Track Application`), accessible compact menu (`< lg`), and a high-contrast `Start a Request` CTA (scoped `#0E2FD2` blue on homepage; `#177E23` green on utility pages).
+- **Wizard Header & Stepper:** Focused white header with PSA seal + `PSAHelpline.ph` wordmark, a truthful `Exit request` button (warns that entered details are not saved and will be cleared, calls `resetOrder()`, and returns to `/`), and a green horizontal stepper showing completed, active, and upcoming stages (`Document`, `Requester`, `Receiving`, `Details`, `Delivery & Verification`, `Review`, `Payment`) plus `Step X of 7` indicator.
 - **Back & `[Edit]` Navigation:** Every step after Step 1 includes `← Back` preserving entered data. Clicking `[Edit]` on Review jumps directly to the target step without clearing other entered values.
-- **Session Reset:** Active wizard state lives in memory and calls `resetOrder()` on `/order` mount (before applying optional `?doc=` pre-selection), on `Save and Exit`, and immediately after saving an order on Confirmation so every usability test task starts cleanly.
+- **Session Reset:** Active wizard state lives in memory and calls `resetOrder()` on `/order` mount (before applying optional `?doc=` pre-selection), on `Exit request`, and immediately after saving an order on Confirmation so every usability test task starts cleanly.
 
 ### 4.2 Forms, Validation & Fee Calculation
 - **Required Field Signifiers:** Every required label displays a red asterisk (`*`) with `aria-required="true"` and a form legend (`* Required field`).
@@ -126,8 +126,8 @@ Redesign the `psahelpline.ph` web experience into a clear, trustworthy, accessib
 ### 5.1 Heuristic Evaluation Support (Nielsen's 10 Heuristics)
 - **Visibility of System Status:** Stepper, inline eligibility feedback, simulated verification/payment states, and tracking timeline.
 - **Match Between System & Real World:** Plain-language labels, realistic PH payment options (GCash, Maya, 7-Eleven, Palawan), transparent courier terminology.
-- **User Control & Freedom:** Universal `← Back`, `Save and Exit`, and `[Edit]` jump-links on Review.
-- **Consistency & Standards:** Unified light theme, single font family, uniform button and input styling.
+- **User Control & Freedom:** Universal `← Back`, `Exit request`, and `[Edit]` jump-links on Review.
+- **Consistency & Standards:** Unified light-mode green/navy/white theme (**Figtree** headings + **Instrument Sans** body), uniform button and input styling.
 - **Error Prevention & Recovery:** Eligibility guardrails, `*` required markers, `No middle name` toggle, inline error guidance.
 
 ### 5.2 Task-Based Usability Testing Scenarios
