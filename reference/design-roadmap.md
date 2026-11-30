@@ -70,10 +70,10 @@ Execute **one slice per prompt** in strict order. Do not advance to the next sli
 - **Figma / Spec Reference:** `design.md §3, §4, §5, §7`
 - **Target Files:** `index.html`, `tailwind.config.ts`, `src/index.css`
 - **Depends on:** Approval of this roadmap.
-- [ ] Load **Figtree (700)** and **Instrument Sans (400, 500, 600)** via Google Fonts in `index.html` (replacing `Inter`) with `display=swap` so text stays visible during load.
-- [ ] Extend `tailwind.config.ts` with semantic color tokens (`brand-green`, `action-primary`, `action-primary-hover`, `action-primary-pressed`, `brand-blue`, `brand-blue-hover`, `text-primary`, `text-secondary`, `surface-tint`, `surface-subtle`, `border-subtle`, `border-brand`, `border-control`, `hero-green-start`, `hero-green-end`, `hero-text-backing`, `decorative-lime`), `fontFamily` (`heading: Figtree`, `sans: Instrument Sans`), and restrained shadows (`artwork`, `dialog`).
-- [ ] Update `src/index.css` to `#FFFFFF` page canvas, `#111C2D` default text, opaque `3px` `#0E2FD2` `focus-visible` ring with `2px` white offset (plus dark-surface contrast variant), and `@media (prefers-reduced-motion: reduce)` support.
-- [ ] **Verification Gate:** `npx tsc --noEmit` passes (0 errors); verify fonts load in DevTools and `git status` confirms `original assets/` remains untracked/clean.
+- [x] Load **Figtree (700)** and **Instrument Sans (400, 500, 600)** via Google Fonts in `index.html` (replacing `Inter`) with `display=swap` so text stays visible during load.
+- [x] Extend `tailwind.config.ts` with semantic color tokens (`brand-green`, `action-primary`, `action-primary-hover`, `action-primary-pressed`, `brand-blue`, `brand-blue-hover`, `text-primary`, `text-secondary`, `surface-tint`, `surface-subtle`, `border-subtle`, `border-brand`, `border-control`, `hero-green-start`, `hero-green-end`, `hero-text-backing`, `decorative-lime`), `fontFamily` (`heading: Figtree`, `sans: Instrument Sans`), and restrained shadows (`artwork`, `dialog`).
+- [x] Update `src/index.css` to `#FFFFFF` page canvas, `#111C2D` default text, opaque `3px` `#0E2FD2` `focus-visible` ring with `2px` white offset (plus dark-surface contrast variant), and `@media (prefers-reduced-motion: reduce)` support.
+- [x] **Verification Gate:** `npx tsc --noEmit` passes (0 errors); verify fonts load in DevTools and `git status` confirms `original assets/` remains untracked/clean.
 
 ### Slice D2 — Homepage Header, Hero, Readiness Strip & 5-Card Document Grid
 - **Figma / Spec Reference:** [01_homepage_hero-readiness-documents.jpg](./figma-design/01_homepage_hero-readiness-documents.jpg) · `design.md §6, §7, §9, §10`
