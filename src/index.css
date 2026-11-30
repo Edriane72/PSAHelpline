@@ -27,13 +27,13 @@
   [tabindex]:focus-visible {
     outline: 3px solid #0e2fd2;
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px #ffffff;
+    box-shadow: 0 0 0 2px #ffffff !important;
   }
 
   .focus-on-dark:focus-visible {
     outline: 3px solid #ffffff;
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px #111c2d;
+    box-shadow: 0 0 0 2px #111c2d !important;
   }
 }
 

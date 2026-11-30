@@ -13,6 +13,7 @@ export default {
         'brand-blue-hover': '#0B25A8',
         'text-primary': '#111C2D',
         'text-secondary': '#43516A',
+        'text-on-dark': '#FFFFFF',
         'surface-page': '#FFFFFF',
         'surface-card': '#FFFFFF',
         'surface-tint': '#F6FFEA',
