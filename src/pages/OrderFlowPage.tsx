@@ -9,6 +9,7 @@ import {
   Info,
   Loader2,
 } from 'lucide-react';
+import FormField from '../components/FormField';
 import Stepper from '../components/Stepper';
 import { useOrder } from '../context/OrderContext';
 import OrderMiddleSteps from './order/OrderMiddleSteps';
@@ -25,6 +26,9 @@ import psaLogoImg from '../assets/branding/psa-logo.png';
 import psaHelplineLogo from '../assets/branding/psahelpline-logo.svg';
 
 const VALID_DOC_TYPES = new Set<string>(['birth', 'marriage', 'death', 'cenomar', 'cenodeath']);
+
+const SELECT_CLASS =
+  'min-h-[48px] w-full rounded-lg border border-border-control bg-surface-card px-3.5 py-2.5 text-base text-text-primary placeholder:text-text-secondary/70 focus:border-action-primary disabled:border-border-subtle disabled:bg-surface-subtle disabled:text-text-secondary';
 
 function isCertificateType(value: string | null): value is CertificateType {
   return value !== null && VALID_DOC_TYPES.has(value);
@@ -201,8 +205,22 @@ export default function OrderFlowPage() {
   const validateStep = (targetStep: number): Record<string, string> => {
     const nextErrors: Record<string, string> = {};
 
-    if (targetStep === 0 && !draft.certificateType) {
-      nextErrors.certificateType = 'Please select the PSA certificate you need.';
+    if (targetStep === 0) {
+      if (!draft.certificateType) {
+        nextErrors.certificateType = 'Please select the PSA certificate you need.';
+      } else {
+        const validPurposes = selectedCertificate?.purposes ?? [];
+        if (!draft.details.purpose.trim() || !validPurposes.includes(draft.details.purpose)) {
+          nextErrors.purpose = 'Please select the purpose of your request.';
+        }
+      }
+      if (
+        !Number.isInteger(draft.details.copies) ||
+        draft.details.copies < 1 ||
+        draft.details.copies > 5
+      ) {
+        nextErrors.copies = 'Please choose between 1 and 5 copies.';
+      }
     }
 
     if (targetStep === 1) {
@@ -226,7 +244,6 @@ export default function OrderFlowPage() {
         placeOfEvent,
         motherMaidenName,
         spouseName,
-        purpose,
       } = draft.details;
       if (!ownerName.firstName.trim()) {
         nextErrors.firstName = 'Please enter the first name.';
@@ -251,10 +268,6 @@ export default function OrderFlowPage() {
       }
       if (draft.certificateType === 'marriage' && !(spouseName ?? '').trim()) {
         nextErrors.spouseName = "Please enter the spouse's full name.";
-      }
-      const validPurposes = selectedCertificate?.purposes ?? [];
-      if (!purpose.trim() || !validPurposes.includes(purpose)) {
-        nextErrors.purpose = 'Please select the purpose of your request.';
       }
     }
 
@@ -493,6 +506,11 @@ export default function OrderFlowPage() {
   };
 
   const errorEntries = Object.values(errors);
+  const hasSavedProgress =
+    step > 0 ||
+    draft.certificateType !== null ||
+    draft.details.purpose.trim() !== '' ||
+    draft.details.copies !== 1;
 
   return (
     <div className="flex min-h-screen flex-col bg-surface-subtle text-text-primary">
@@ -532,7 +550,7 @@ export default function OrderFlowPage() {
       <main id="main-content" className="mx-auto w-full max-w-[780px] flex-1 px-4 py-8 sm:px-6">
         {step < 9 && <Stepper currentStep={step} />}
 
-        {step < 9 && (step > 0 || draft.certificateType !== null || draftStorageError) && (
+        {step < 9 && (hasSavedProgress || draftStorageError) && (
           <div
             role={draftStorageError ? 'alert' : undefined}
             className={`mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
@@ -546,7 +564,7 @@ export default function OrderFlowPage() {
                 ? 'Browser storage is unavailable — your progress cannot be saved across reloads.'
                 : 'Progress is saved automatically in this browser.'}
             </span>
-            {(step > 0 || draft.certificateType !== null) && (
+            {hasSavedProgress && (
               <button
                 type="button"
                 disabled={isProcessingPayment}
@@ -679,6 +697,75 @@ export default function OrderFlowPage() {
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{errors.certificateType}</span>
+                </p>
+              )}
+
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Purpose of request"
+                  htmlFor="request-purpose"
+                  required
+                  error={errors.purpose}
+                >
+                  <select
+                    id="request-purpose"
+                    disabled={!selectedCertificate}
+                    value={draft.details.purpose}
+                    onChange={(e) => {
+                      updateOrder({ details: { ...draft.details, purpose: e.target.value } });
+                      clearError('purpose');
+                    }}
+                    className={SELECT_CLASS}
+                  >
+                    <option value="">
+                      {selectedCertificate ? 'Select a purpose' : 'Select a certificate first'}
+                    </option>
+                    {(selectedCertificate?.purposes ?? []).map((purpose) => (
+                      <option key={purpose} value={purpose}>
+                        {purpose}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+
+                <FormField
+                  label="Number of copies"
+                  htmlFor="request-copies"
+                  required
+                  error={errors.copies}
+                >
+                  <select
+                    id="request-copies"
+                    value={draft.details.copies}
+                    onChange={(e) => {
+                      updateOrder({
+                        details: { ...draft.details, copies: Number(e.target.value) },
+                      });
+                      clearError('copies');
+                    }}
+                    className={SELECT_CLASS}
+                  >
+                    {[1, 2, 3, 4, 5].map((count) => (
+                      <option key={count} value={count}>
+                        {count} {count === 1 ? 'copy' : 'copies'}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
+
+              {selectedCertificate && (
+                <p className="mt-3 text-xs text-text-secondary">
+                  Estimated total for {draft.details.copies}{' '}
+                  {draft.details.copies === 1 ? 'copy' : 'copies'}:{' '}
+                  <span className="font-semibold text-text-primary">
+                    ₱{selectedCertificate.pickupFee * draft.details.copies}.00
+                  </span>{' '}
+                  (Branch Pickup) ·{' '}
+                  <span className="font-semibold text-text-primary">
+                    ₱{selectedCertificate.deliveryFee * draft.details.copies}.00
+                  </span>{' '}
+                  (Home Delivery / E-Certificate / International base)
                 </p>
               )}
             </div>
@@ -887,7 +974,9 @@ export default function OrderFlowPage() {
                                 </span>
                               )}
                               <span className="text-sm font-bold text-action-primary">
-                                ₱{unitFee}.00 / copy
+                                {draft.details.copies > 1
+                                  ? `₱${unitFee * draft.details.copies}.00 (${draft.details.copies} × ₱${unitFee}.00)`
+                                  : `₱${unitFee}.00 / copy`}
                               </span>
                             </div>
                           </div>

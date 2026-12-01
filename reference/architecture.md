@@ -137,8 +137,8 @@ export interface CertificateDetails {
   fatherName?: string;     // Shown for Birth Certificate
   motherMaidenName?: string; // Shown for Birth Certificate
   spouseName?: string;     // Shown for Marriage Certificate
-  purpose: string;
-  copies: number;          // 1–5, default 1
+  purpose: string;         // Collected on Step 0 (Document Selection)
+  copies: number;          // 1–5, default 1; collected on Step 0 (Document Selection)
 }
 
 export interface ContactInfo {
@@ -213,7 +213,7 @@ export interface SubmittedOrder {
 
 ### 4.2 Single-Route Step Navigation (`/order`)
 - `OrderFlowPage` tracks `step` as a plain number (`0` through `9`):
-  - `0`: Document · `1`: Requester · `2`: Receiving · `3`: Details · `4`: Contact · `5`: Delivery · `6`: Identity Verification (Demo) · `7`: Review · `8`: Payment · `9`: Confirmation.
+  - `0`: Document (certificate, purpose & copies) · `1`: Requester · `2`: Receiving · `3`: Details · `4`: Contact · `5`: Delivery · `6`: Identity Verification (Demo) · `7`: Review · `8`: Payment · `9`: Confirmation.
 - **Stepper Mapping:** Steps `4`, `5`, and `6` highlight the `Delivery & Verification` stage in the 7-stage `Stepper` component.
 - **Back & `[Edit]`:** `← Back` decrements `step` without losing inputs. Clicking `[Edit]` on `Review` (`step === 7`) sets `step` to `0 (Document)`, `2 (Receiving)`, `3 (Details)`, `4 (Contact)`, or `5 (Delivery)` while keeping all other fields intact; users can step forward or click `Return to Review` directly.
 - **`Exit request`:** Prompts a clear confirmation warning that entered details are not saved and will be cleared, calls `resetOrder()`, and navigates back to `/`.
