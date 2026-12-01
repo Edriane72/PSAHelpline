@@ -143,10 +143,20 @@ export default function OrderFinalSteps({
                 </button>
               </div>
             </div>
-            <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+            <dl className="mt-3 grid gap-2.5 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-text-secondary">Certificate</dt>
                 <dd className="font-semibold text-text-primary">{certOption?.name ?? '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-text-secondary">Purpose of Request</dt>
+                <dd className="font-semibold text-text-primary">{draft.details.purpose || '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-text-secondary">Number of Copies</dt>
+                <dd className="font-semibold text-text-primary">
+                  {draft.details.copies} {draft.details.copies === 1 ? 'copy' : 'copies'}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-text-secondary">Requested For</dt>
@@ -221,16 +231,6 @@ export default function OrderFinalSteps({
                   </dd>
                 </div>
               )}
-              <div>
-                <dt className="text-xs text-text-secondary">Purpose</dt>
-                <dd className="font-semibold text-text-primary">{draft.details.purpose || '—'}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-text-secondary">Copies</dt>
-                <dd className="font-semibold text-text-primary">
-                  {draft.details.copies} {draft.details.copies === 1 ? 'copy' : 'copies'}
-                </dd>
-              </div>
             </dl>
           </section>
 

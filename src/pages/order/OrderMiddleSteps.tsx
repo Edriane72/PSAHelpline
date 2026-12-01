@@ -353,47 +353,6 @@ export default function OrderMiddleSteps({
               </FormField>
             </div>
           )}
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField
-              label="Purpose of request"
-              htmlFor="request-purpose"
-              required
-              error={errors.purpose}
-            >
-              <select
-                id="request-purpose"
-                value={draft.details.purpose}
-                onChange={(e) => {
-                  updateDetails({ purpose: e.target.value });
-                  clearError('purpose');
-                }}
-                className={INPUT_CLASS}
-              >
-                <option value="">Select a purpose</option>
-                {(selectedCertificate?.purposes ?? []).map((purpose) => (
-                  <option key={purpose} value={purpose}>
-                    {purpose}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
-            <FormField label="Number of copies" htmlFor="request-copies" required>
-              <select
-                id="request-copies"
-                value={draft.details.copies}
-                onChange={(e) => updateDetails({ copies: Number(e.target.value) })}
-                className={INPUT_CLASS}
-              >
-                {[1, 2, 3, 4, 5].map((count) => (
-                  <option key={count} value={count}>
-                    {count} {count === 1 ? 'copy' : 'copies'}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-          </div>
         </div>
       </div>
     );

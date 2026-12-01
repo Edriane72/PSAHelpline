@@ -279,7 +279,11 @@ export function OrderProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const hasProgress = savedStep > 0 || draft.certificateType !== null;
+      const hasProgress =
+        savedStep > 0 ||
+        draft.certificateType !== null ||
+        draft.details.purpose.trim() !== '' ||
+        draft.details.copies !== 1;
       if (!hasProgress) {
         window.localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
         setDraftStorageError(false);
